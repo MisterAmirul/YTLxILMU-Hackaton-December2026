@@ -95,46 +95,46 @@ export const MetricsDashboard: React.FC = () => {
       <main style={styles.container}>
         <div style={styles.pageHeader}>
           <div>
-            <h1 style={styles.title}>Safety & AI Reminder Metrics</h1>
+            <h1 style={styles.title}>Metrik Keselamatan & Peringatan AI</h1>
             <p style={styles.subtitle}>
-              Aggregated Telegram reminder success rates, patient response trends, and ILMU AI adverse reaction triage.
+              Kadar kejayaan peringatan Telegram, trend respons pesakit, dan triage reaksi buruk oleh ILMU AI.
             </p>
           </div>
           <Button variant="primary" onClick={() => setShowAddModal(true)}>
-            + Log Live Side-Effect
+            + Log Kesan Sampingan Baharu
           </Button>
         </div>
 
         {/* KPI Cards */}
         <div style={styles.metricsGrid}>
           <div style={styles.metricCard}>
-            <span style={styles.metricLabel}>AI Reminder Success Rate</span>
+            <span style={styles.metricLabel}>Kadar Kejayaan Peringatan AI</span>
             <div style={{ ...styles.metricValue, color: '#0f766e' }}>{successPct}%</div>
-            <span style={styles.metricSub}>{reminderStats.taken} / {totalReminders} confirmed</span>
+            <span style={styles.metricSub}>{reminderStats.taken} / {totalReminders} disahkan</span>
           </div>
           <div style={styles.metricCard}>
-            <span style={styles.metricLabel}>Adverse Events Logged</span>
+            <span style={styles.metricLabel}>Peristiwa Buruk Direkodkan</span>
             <div style={styles.metricValue}>{reports.length}</div>
-            <span style={styles.metricSub}>Triaged by ILMU Chat</span>
+            <span style={styles.metricSub}>Ditriage oleh Chat ILMU</span>
           </div>
           <div style={styles.metricCard}>
-            <span style={styles.metricLabel}>High & Critical Flags</span>
+            <span style={styles.metricLabel}>Penanda Tinggi & Kritikal</span>
             <div style={{ ...styles.metricValue, color: criticalCount > 0 ? '#dc2626' : '#0f172a' }}>
               {criticalCount}
             </div>
-            <span style={styles.metricSub}>Immediate clinical review</span>
+            <span style={styles.metricSub}>Semakan klinikal segera</span>
           </div>
           <div style={styles.metricCard}>
-            <span style={styles.metricLabel}>Missed Doses</span>
+            <span style={styles.metricLabel}>Dos Tidak Diambil</span>
             <div style={{ ...styles.metricValue, color: '#d97706' }}>{reminderStats.missed}</div>
-            <span style={styles.metricSub}>Caregiver escalation pool</span>
+            <span style={styles.metricSub}>Eskalasi kepada penjaga</span>
           </div>
         </div>
 
         {/* Pie Chart + Line Chart */}
         <div style={styles.chartsGrid}>
           <section style={styles.chartCard}>
-            <h2 style={styles.chartTitle}>Reminder Outcomes (Pie Chart)</h2>
+            <h2 style={styles.chartTitle}>Hasil Peringatan (Carta Pai)</h2>
             <div style={styles.pieWrapper}>
               <svg width="150" height="150" viewBox="0 0 140 140">
                 <circle cx="70" cy="70" r={radius} fill="none" stroke="#e2e8f0" strokeWidth="18" />
@@ -176,15 +176,15 @@ export const MetricsDashboard: React.FC = () => {
               </svg>
 
               <div style={styles.legend}>
-                <div><span style={{ ...styles.dot, backgroundColor: '#0f766e' }} /> Taken: <strong>{reminderStats.taken}</strong></div>
-                <div><span style={{ ...styles.dot, backgroundColor: '#f59e0b' }} /> Missed: <strong>{reminderStats.missed}</strong></div>
-                <div><span style={{ ...styles.dot, backgroundColor: '#94a3b8' }} /> Pending: <strong>{reminderStats.pending}</strong></div>
+                <div><span style={{ ...styles.dot, backgroundColor: '#0f766e' }} /> Diambil: <strong>{reminderStats.taken}</strong></div>
+                <div><span style={{ ...styles.dot, backgroundColor: '#f59e0b' }} /> Terlepas: <strong>{reminderStats.missed}</strong></div>
+                <div><span style={{ ...styles.dot, backgroundColor: '#94a3b8' }} /> Menunggu: <strong>{reminderStats.pending}</strong></div>
               </div>
             </div>
           </section>
 
           <section style={styles.chartCard}>
-            <h2 style={styles.chartTitle}>Daily AI Reminders vs. Patient Responses (Line Chart)</h2>
+            <h2 style={styles.chartTitle}>Peringatan AI Harian vs. Respons Pesakit (Carta Garisan)</h2>
             <svg width="100%" viewBox={`0 0 ${chartW} ${chartH}`} style={{ overflow: 'visible' }}>
               <polyline fill="none" stroke="#94a3b8" strokeWidth="2.5" points={toPoints('remindersSent')} />
               <polyline fill="none" stroke="#0f766e" strokeWidth="3" points={toPoints('responses')} />
@@ -198,15 +198,15 @@ export const MetricsDashboard: React.FC = () => {
               })}
             </svg>
             <div style={{ display: 'flex', gap: '16px', fontSize: '0.8rem', color: '#475569', marginTop: '6px' }}>
-              <span><span style={{ ...styles.dot, backgroundColor: '#94a3b8' }} /> Reminders Sent</span>
-              <span><span style={{ ...styles.dot, backgroundColor: '#0f766e' }} /> Patient Responses</span>
+              <span><span style={{ ...styles.dot, backgroundColor: '#94a3b8' }} /> Peringatan Dihantar</span>
+              <span><span style={{ ...styles.dot, backgroundColor: '#0f766e' }} /> Respons Pesakit</span>
             </div>
           </section>
         </div>
 
         {/* Adverse Event Stream */}
         <section style={styles.feedCard}>
-          <h2 style={styles.chartTitle}>Real-time Adverse Event Stream</h2>
+          <h2 style={styles.chartTitle}>Aliran Peristiwa Buruk Masa Nyata</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '12px' }}>
             {reports.map((r) => (
               <div key={r.id} style={styles.alertRow}>
@@ -227,7 +227,7 @@ export const MetricsDashboard: React.FC = () => {
                   onClick={() => handleResolve(r.id)}
                   style={{ opacity: r.resolved ? 0.6 : 1 }}
                 >
-                  {r.resolved ? 'Resolved' : 'Mark Resolved'}
+                  {r.resolved ? 'Selesai' : 'Tanda Selesai'}
                 </Button>
               </div>
             ))}
@@ -238,18 +238,18 @@ export const MetricsDashboard: React.FC = () => {
       {showAddModal && (
         <div style={styles.modalOverlay} onClick={() => setShowAddModal(false)}>
           <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h2 style={{ margin: '0 0 14px', fontSize: '1.2rem' }}>Simulate Side-Effect Report</h2>
+            <h2 style={{ margin: '0 0 14px', fontSize: '1.2rem' }}>Simulasi Laporan Kesan Sampingan</h2>
             <form onSubmit={handleAddLiveReport} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <input
                 required
-                placeholder="Patient Name"
+                placeholder="Nama Pesakit"
                 value={newReport.patientName}
                 onChange={(e) => setNewReport({ ...newReport, patientName: e.target.value })}
                 style={styles.input}
               />
               <input
                 required
-                placeholder="Medication Name"
+                placeholder="Nama Ubat"
                 value={newReport.medicationName}
                 onChange={(e) => setNewReport({ ...newReport, medicationName: e.target.value })}
                 style={styles.input}
@@ -257,7 +257,7 @@ export const MetricsDashboard: React.FC = () => {
               <textarea
                 required
                 rows={3}
-                placeholder="Reported symptom..."
+                placeholder="Gejala dilaporkan..."
                 value={newReport.symptom}
                 onChange={(e) => setNewReport({ ...newReport, symptom: e.target.value })}
                 style={styles.input}
@@ -269,17 +269,17 @@ export const MetricsDashboard: React.FC = () => {
                 }
                 style={styles.input}
               >
-                <option value="Low">Low</option>
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-                <option value="Critical">Critical</option>
+                <option value="Low">Rendah</option>
+                <option value="Medium">Sederhana</option>
+                <option value="High">Tinggi</option>
+                <option value="Critical">Kritikal</option>
               </select>
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
                 <Button variant="secondary" type="button" onClick={() => setShowAddModal(false)}>
-                  Cancel
+                  Batal
                 </Button>
                 <Button variant="primary" type="submit">
-                  Add Report
+                  Tambah Laporan
                 </Button>
               </div>
             </form>

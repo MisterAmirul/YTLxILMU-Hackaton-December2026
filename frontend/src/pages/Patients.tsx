@@ -83,9 +83,9 @@ export const Patients: React.FC = () => {
       <main style={styles.container}>
         <div style={styles.pageHeader}>
           <div>
-            <h1 style={styles.title}>Patient Discharge Directory</h1>
+            <h1 style={styles.title}>Direktori Pesakit Discaj</h1>
             <p style={styles.subtitle}>
-              Synced from Mock Hospital HIS. Click any patient row to view their full read-only medical transcript and unique Telegram QR code.
+              Disegerakkan dari Simulator hospital system. Klik mana-mana baris pesakit untuk melihat transkrip perubatan penuh (bacaan sahaja) dan kod QR Telegram unik mereka.
             </p>
           </div>
           <div style={styles.headerActions}>
@@ -96,10 +96,10 @@ export const Patients: React.FC = () => {
                 color: isLive ? '#065f46' : '#92400e',
               }}
             >
-              {isLive ? 'Live RDS Data' : 'Preview Mode (Demo Data)'}
+              {isLive ? 'Data RDS Langsung' : 'Mod Pratonton (Data Demo)'}
             </span>
             <Button variant="secondary" onClick={loadPatients}>
-              Refresh Sync
+              Segar Semula
             </Button>
           </div>
         </div>
@@ -107,26 +107,26 @@ export const Patients: React.FC = () => {
         <div style={styles.toolbar}>
           <input
             type="text"
-            placeholder="Search by MRN, patient name, or diagnosis..."
+            placeholder="Cari dengan MRN, nama pesakit, atau diagnosis..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={styles.searchInput}
           />
-          <span style={styles.countText}>{filtered.length} patients</span>
+          <span style={styles.countText}>{filtered.length} pesakit</span>
         </div>
 
         {/* Row List */}
         <section style={styles.tableCard}>
           <div style={styles.tableHeader}>
-            <span>MRN / Source</span>
-            <span>Patient Name & IC</span>
-            <span>Latest Diagnosis & Doctor</span>
-            <span>Medications</span>
-            <span>Telegram Bot</span>
+            <span>MRN / Sumber</span>
+            <span>Nama Pesakit & IC</span>
+            <span>Diagnosis Terkini & Doktor</span>
+            <span>Ubat</span>
+            <span>Bot Telegram</span>
           </div>
 
           {filtered.length === 0 ? (
-            <div style={styles.emptyState}>No matching patients found.</div>
+            <div style={styles.emptyState}>Tiada pesakit yang sepadan dijumpai.</div>
           ) : (
             filtered.map((patient) => (
               <div
@@ -141,8 +141,7 @@ export const Patients: React.FC = () => {
 
                 <div>
                   <div style={styles.primaryText}>{patient.fullName}</div>
-                  <div style={styles.subText}>IC: {patient.syntheticIc || '—'}</div>
-                </div>
+                  <div style={styles.subText}>IC: {patient.syntheticIc || '—'}</div></div>
 
                 <div>
                   <div style={styles.primaryText}>{patient.diagnosis}</div>
@@ -152,7 +151,7 @@ export const Patients: React.FC = () => {
                 </div>
 
                 <div>
-                  <span style={styles.medPill}>{patient.medications.length} prescribed</span>
+                  <span style={styles.medPill}>{patient.medications.length} dipreskripsi</span>
                 </div>
 
                 <div>
@@ -164,7 +163,7 @@ export const Patients: React.FC = () => {
                       borderColor: patient.telegramBotConnected ? '#a7f3d0' : '#fed7aa',
                     }}
                   >
-                    {patient.telegramBotConnected ? 'Connected' : 'Scan QR'}
+                    {patient.telegramBotConnected ? 'Disambungkan' : 'Imbas QR'}
                   </span>
                 </div>
               </div>
@@ -179,7 +178,7 @@ export const Patients: React.FC = () => {
           <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div style={styles.modalHeader}>
               <div>
-                <div style={styles.reportEyebrow}>PATIENT CLINICAL RECORD & TRANSCRIPT</div>
+                <div style={styles.reportEyebrow}>REKOD KLINIKAL & TRANSKRIP PESAKIT</div>
                 <h2 style={styles.modalTitle}>{selectedPatient.fullName}</h2>
                 <div style={styles.subText}>
                   {selectedPatient.mrn} · IC: {selectedPatient.syntheticIc || '—'} ·{' '}
@@ -197,10 +196,10 @@ export const Patients: React.FC = () => {
                 <div style={styles.transcriptToolbar}>
                   <div>
                     <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 800, color: '#0f172a' }}>
-                      Discharge & Appointment Transcript
+                      Transkrip Discaj & Temujanji
                     </h3>
                     <span style={styles.subText}>
-                      Showing {visibleEntries.length} of {transcriptEntries.length} clinical records
+                      Menunjukkan {visibleEntries.length} daripada {transcriptEntries.length} rekod klinikal
                     </span>
                   </div>
                   <select
@@ -208,10 +207,10 @@ export const Patients: React.FC = () => {
                     onChange={(e) => setYearFilter(e.target.value)}
                     style={styles.yearSelect}
                   >
-                    <option value="ALL">All Years</option>
+                    <option value="ALL">Semua Tahun</option>
                     {availableYears.map((yr) => (
                       <option key={yr} value={yr}>
-                        Year {yr}
+                        Tahun {yr}
                       </option>
                     ))}
                   </select>
@@ -232,21 +231,21 @@ export const Patients: React.FC = () => {
                           {entry.dischargeDate}
                         </strong>
                         {entry.id === 'latest' && (
-                          <span style={styles.latestTag}>LATEST</span>
+                          <span style={styles.latestTag}>TERKINI</span>
                         )}
                       </div>
                       <span style={styles.subText}>{entry.department}</span>
                     </div>
 
                     <div style={styles.entryMeta}>
-                      <div><strong>Doctor:</strong> {entry.doctorName}</div>
+                      <div><strong>Doktor:</strong> {entry.doctorName}</div>
                       <div><strong>Diagnosis:</strong> {entry.diagnosis}</div>
                     </div>
 
                     <div style={{ marginTop: '10px' }}>
-                      <div style={styles.miniHeading}>Prescribed Medications (NPRA / KKM)</div>
+                      <div style={styles.miniHeading}>Ubat Dipreskripsi (NPRA / KKM)</div>
                       {entry.medications.length === 0 ? (
-                        <div style={styles.subText}>No medications prescribed on this visit.</div>
+                        <div style={styles.subText}>Tiada ubat dipreskripsi pada lawatan ini.</div>
                       ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                           {entry.medications.map((med) => (
@@ -258,7 +257,7 @@ export const Patients: React.FC = () => {
                               <div style={styles.subText}>
                                 {med.dosage} · {med.mealInstruction || med.frequency}
                                 {med.totalPillsDispensed
-                                  ? ` · Stock: ${med.remainingPills ?? med.totalPillsDispensed}/${med.totalPillsDispensed} pills`
+                                  ? ` · Stok: ${med.remainingPills ?? med.totalPillsDispensed}/${med.totalPillsDispensed} pil`
                                   : ''}
                               </div>
                             </div>
@@ -268,20 +267,20 @@ export const Patients: React.FC = () => {
                     </div>
 
                     <div style={{ marginTop: '10px' }}>
-                      <div style={styles.miniHeading}>Appointment Summary & Doctor Remarks</div>
+                      <div style={styles.miniHeading}>Ringkasan Temujanji & Nota Doktor</div>
                       {(entry.farmasiRefillDate || entry.doctorTcaDate) && (
                         <div style={{ display: 'flex', gap: '16px', fontSize: '0.82rem', color: '#334155', marginBottom: '6px', flexWrap: 'wrap' }}>
                           {entry.farmasiRefillDate && (
-                            <span><strong>Farmasi Refill:</strong> {entry.farmasiRefillDate}</span>
+                            <span><strong>Isi Semula Farmasi:</strong> {entry.farmasiRefillDate}</span>
                           )}
                           {entry.doctorTcaDate && (
-                            <span><strong>Doctor TCA:</strong> {entry.doctorTcaDate}</span>
+                            <span><strong>TCA Doktor:</strong> {entry.doctorTcaDate}</span>
                           )}
                         </div>
                       )}
 
                       <div style={styles.remarksBox}>
-                        {entry.doctorRemarks || 'No doctor remarks recorded.'}
+                        {entry.doctorRemarks || 'Tiada nota doktor direkodkan.'}
                       </div>
                     </div>
                   </div>
@@ -291,27 +290,27 @@ export const Patients: React.FC = () => {
               {/* Right Column: Sticky Profile + Unique QR */}
               <div style={styles.stickyColumn}>
                 <div style={styles.profileCard}>
-                  <h4 style={styles.sectionHeading}>Patient & Caregiver</h4>
+                  <h4 style={styles.sectionHeading}>Pesakit & Penjaga</h4>
                   <div style={styles.profileList}>
-                    <div><strong>Name:</strong> {selectedPatient.fullName}</div>
+                    <div><strong>Nama:</strong> {selectedPatient.fullName}</div>
                     <div><strong>MRN:</strong> {selectedPatient.mrn}</div>
                     <div><strong>IC:</strong> {selectedPatient.syntheticIc || '—'}</div>
-                    <div><strong>Caregiver:</strong> {selectedPatient.caregiverName || '—'}</div>
-                    <div><strong>Caregiver Phone:</strong> {selectedPatient.caregiverPhone || '—'}</div>
+                    <div><strong>Penjaga:</strong> {selectedPatient.caregiverName || '—'}</div>
+                    <div><strong>Telefon Penjaga:</strong> {selectedPatient.caregiverPhone || '—'}</div>
                   </div>
                 </div>
 
                 <div style={styles.qrCard}>
-                  <div style={styles.qrTitle}>Unique Hermes + ILMU Bot</div>
+                  <div style={styles.qrTitle}>Bot Hermes + ILMU Unik</div>
                   <p style={styles.qrSubtitle}>
-                    Scan with Telegram to bind <strong>{selectedPatient.mrn}</strong> for personalized reminders & triage.
+                    Imbas dengan Telegram untuk mengikat <strong>{selectedPatient.mrn}</strong> bagi peringatan & triage diperibadikan.
                   </p>
                   <img
                     src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(
                       selectedPatient.telegramQrUrl ||
                         `https://t.me/ilmu_eubat_bot?start=${selectedPatient.mrn}`
                     )}`}
-                    alt={`QR for ${selectedPatient.mrn}`}
+                    alt={`QR untuk ${selectedPatient.mrn}`}
                     style={styles.qrImage}
                   />
                   <div style={styles.qrCodeLink}>
@@ -327,8 +326,8 @@ export const Patients: React.FC = () => {
                     }}
                   >
                     {selectedPatient.telegramBotConnected
-                      ? 'Bot Paired & Active'
-                      : 'Waiting for Patient Scan'}
+                      ? 'Bot Dipasangkan & Aktif'
+                      : 'Menunggu Imbasan Pesakit'}
                   </div>
                 </div>
               </div>

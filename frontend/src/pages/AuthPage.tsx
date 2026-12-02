@@ -27,7 +27,7 @@ export const AuthPage: React.FC = () => {
       <main style={styles.main}>
         <div style={styles.card}>
           <div style={styles.badge}>STAFF PORTAL</div>
-          <h1 style={styles.title}>E-Ubat AI Clinical Portal</h1>
+          <h1 style={styles.title}>Portal Klinikal E-Ubat</h1>
           <p style={styles.subtitle}>
             Sign in or create a staff account securely using AWS Cognito to access patient transcripts, Telegram monitoring, and safety metrics.
           </p>
@@ -57,7 +57,7 @@ export const AuthPage: React.FC = () => {
           </div>
 
           <div style={styles.copyright}>
-            &copy; {new Date().getFullYear()} E-Ubat Clinical AI Systems
+            &copy; {new Date().getFullYear()} Sistem Klinikal E-Ubat
           </div>
         </div>
       </main>

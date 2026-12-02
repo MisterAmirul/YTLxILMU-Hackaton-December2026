@@ -29,7 +29,7 @@ export const AuthCallback: React.FC = () => {
     <div style={styles.container}>
       <div style={styles.card}>
         <div style={styles.spinner} />
-        <h2 style={styles.title}>E-Ubat AI Portal</h2>
+        <h2 style={styles.title}>Portal E-Ubat</h2>
         <p style={styles.status}>{status}</p>
       </div>
     </div>

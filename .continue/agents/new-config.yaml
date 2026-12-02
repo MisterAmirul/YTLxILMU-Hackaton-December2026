@@ -1,0 +1,17 @@
+name: ILMU Config
+version: 1.0.0
+schema: v1
+
+models:
+  - name: ILMU GLM 5.3
+    provider: openai
+    model: ilmu-glm-5.3
+    apiBase: https://api.ilmu.ai/v1
+    apiKey: sk-326049a0597dc1e6f4e09ea5450a5c19935cc0406f27fd12
+    useResponsesApi: false
+    roles:
+      - chat
+      - edit
+      - apply
+    capabilities:
+      - tool_use

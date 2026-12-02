@@ -53,7 +53,7 @@ export const AppHeader: React.FC = () => {
           </div>
           <div style={styles.brandText}>
             <span style={styles.brandTitle}>E-Ubat</span>
-            <span style={styles.brandBadge}>AI CLINICAL</span>
+            <span style={styles.brandBadge}>KESIHATAN DIGITAL</span>
           </div>
         </Link>
 
@@ -67,7 +67,7 @@ export const AppHeader: React.FC = () => {
                 ...(isActive ? styles.activeLink : {})
               })}
             >
-              Metrics
+              Metrik
             </NavLink>
             <NavLink 
               to="/patients" 
@@ -76,7 +76,7 @@ export const AppHeader: React.FC = () => {
                 ...(isActive ? styles.activeLink : {})
               })}
             >
-              Patients
+              Pesakit
             </NavLink>
             <NavLink 
               to="/monitoring" 
@@ -85,7 +85,7 @@ export const AppHeader: React.FC = () => {
                 ...(isActive ? styles.activeLink : {})
               })}
             >
-              Monitoring
+              Pemantauan
             </NavLink>
             <NavLink 
               to="/appointments" 
@@ -94,7 +94,7 @@ export const AppHeader: React.FC = () => {
                 ...(isActive ? styles.activeLink : {})
               })}
             >
-              Appointments
+              Temujanji
             </NavLink>
           </nav>
         )}
@@ -103,7 +103,7 @@ export const AppHeader: React.FC = () => {
         <div style={styles.rightGroup}>
           <div style={styles.statusIndicator}>
             <span style={styles.pulseDot} />
-            <span style={styles.statusText}>AI Bot Online</span>
+            <span style={styles.statusText}>Bot AI Dalam Talian</span>
           </div>
 
           {!isAuthPage && (
@@ -113,11 +113,11 @@ export const AppHeader: React.FC = () => {
                 onClick={handleLogout}
                 style={{ borderColor: '#fca5a5', color: '#dc2626' }}
               >
-                Logout
+                Log Keluar
               </Button>
             ) : (
               <Link to="/auth" style={{ textDecoration: 'none' }}>
-                <Button variant="secondary">Staff Portal</Button>
+                <Button variant="secondary">Portal Staf</Button>
               </Link>
             )
           )}

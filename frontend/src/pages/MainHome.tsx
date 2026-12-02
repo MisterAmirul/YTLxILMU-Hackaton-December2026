@@ -15,16 +15,16 @@ export const MainHome: React.FC = () => {
       <section style={styles.heroSection}>
         <div style={styles.heroPill}>
           <span style={styles.heroPillDot} />
-          <span>Next-Generation Clinical Telemetry</span>
+          <span>Telemetri Klinikal Generasi Baharu</span>
         </div>
 
         <h1 style={styles.heroTitle}>
-          Continuous Patient Care & <br />
-          <span style={styles.heroTitleGradient}>Medication Safety Intelligence</span>
+          Penjagaan Pesakit Berterusan & <br />
+          <span style={styles.heroTitleGradient}>Kecerdasan Keselamatan Ubat</span>
         </h1>
 
         <p style={styles.heroSubtitle}>
-          Eliminate post-discharge blindspots. E-Ubat AI connects physicians with patients through autonomous Telegram check-ins, early adverse drug reaction detection, and connected clinical workflows.
+          Hilangkan titik buta selepas discaj. E-Ubat menghubungkan hospital dengan pesakit melalui semakan Telegram autonomi, pengesanan awal reaksi ubat yang tidak diingini, dan aliran kerja klinikal yang bersambung.
         </p>
 
         {/* Hero CTA buttons (both route unauthenticated visitors to /auth) */}
@@ -44,7 +44,7 @@ export const MainHome: React.FC = () => {
                 boxShadow: '0 8px 20px -4px rgba(15, 118, 110, 0.45)',
               }}
             >
-              Sign In &rarr;
+              Daftar Masuk &rarr;
             </Button>
           </Link> 
         </div>
@@ -53,18 +53,18 @@ export const MainHome: React.FC = () => {
         <div style={styles.statsContainer}>
           <div style={styles.statItem}>
             <span style={styles.statNumber}>24/7</span>
-            <span style={styles.statLabel}>AI Agentic Guard</span>
+            <span style={styles.statLabel}>Pengawal Agentic AI</span>
           </div>
           <div style={styles.statDivider} />
           <div style={styles.statDivider} />
           <div style={styles.statItem}>
             <span style={styles.statNumber}>1-Scan</span>
-            <span style={styles.statLabel}>Instant QR Onboarding</span>
+            <span style={styles.statLabel}>Pendaftaran QR Segera</span>
           </div>
           <div style={styles.statDivider} />
           <div style={styles.statItem}>
             <span style={styles.statNumber}>Zero</span>
-            <span style={styles.statLabel}>App Install Required</span>
+            <span style={styles.statLabel}>Tiada Pemasangan Aplikasi</span>
           </div>
         </div>
       </section>
@@ -72,10 +72,10 @@ export const MainHome: React.FC = () => {
       {/* ─── 3. CORE CAPABILITIES (3 PILLARS) ─── */}
       <section id="features" style={styles.sectionWrapper}>
         <div style={styles.sectionHeader}>
-          <span style={styles.sectionTag}>SYSTEM ARCHITECTURE</span>
-          <h2 style={styles.sectionTitle}>Precision Tools for Clinical Excellence</h2>
+          <span style={styles.sectionTag}>ARKITEKTUR SISTEM</span>
+          <h2 style={styles.sectionTitle}>Alat Berketepatan untuk Kecemerlangan Klinikal</h2>
           <p style={styles.sectionDesc}>
-            Built specifically to assist clinicians, reduce avoidable readmissions, and keep patients safely on therapy.
+            Dibina khusus untuk membantu pengamal klinikal, mengurangkan kemasukan semula yang tidak perlu, dan memastikan pesakit kekal selamat dalam terapi ubat.
           </p>
         </div>
 
@@ -86,12 +86,12 @@ export const MainHome: React.FC = () => {
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
               </svg>
             </div>
-            <h3 style={styles.featureCardTitle}>Telegram AI Companion</h3>
+            <h3 style={styles.featureCardTitle}>Rakan AI Telegram</h3>
             <p style={styles.featureCardText}>
-              Patients interact naturally in their preferred chat app. The AI conducts empathetic daily dosage checks, answers medication queries, and records qualitative symptom descriptions.
+              Pesakit berinteraksi secara semula jadi dalam aplikasi chat pilihan mereka. AI menjalankan semakan dos harian secara empati, menjawab soalan ubat, dan merekodkan deskripsi gejala secara kualitatif.
             </p>
             <div style={styles.featureFooterLink}>
-              <Link to="/auth" style={styles.linkAccent}>Explore Patient Intake &rarr;</Link>
+              <Link to="/auth" style={styles.linkAccent}>Terokai Pendaftaran Pesakit &rarr;</Link>
             </div>
           </div>
 
@@ -101,12 +101,12 @@ export const MainHome: React.FC = () => {
                 <path d="M18 20V10M12 20V4M6 20v-6"/>
               </svg>
             </div>
-            <h3 style={styles.featureCardTitle}>Real-time Reaction Surveillance</h3>
+            <h3 style={styles.featureCardTitle}>Pemantauan Reaksi Masa Nyata</h3>
             <p style={styles.featureCardText}>
-              Symptoms flagged by the AI are triaged by clinical severity. High and critical adverse drug reactions automatically surface to hospital duty desks for immediate intervention.
+              Gejala yang ditandakan oleh AI diasingkan mengikut keparahan klinikal. Reaksi ubat yang tidak diingini pada tahap tinggi dan kritikal akan dipaparkan secara automatik ke meja tugas hospital untuk tindakan segera.
             </p>
             <div style={styles.featureFooterLink}>
-              <Link to="/auth" style={styles.linkAccent}>Open Surveillance Grid &rarr;</Link>
+              <Link to="/auth" style={styles.linkAccent}>Buka Grid Pemantauan &rarr;</Link>
             </div>
           </div>
 
@@ -119,12 +119,12 @@ export const MainHome: React.FC = () => {
                 <line x1="3" y1="10" x2="21" y2="10"/>
               </svg>
             </div>
-            <h3 style={styles.featureCardTitle}>Connected Appointment Cards</h3>
+            <h3 style={styles.featureCardTitle}>Kad Temujanji Bersepadu</h3>
             <p style={styles.featureCardText}>
-              Physicians access live summaries combining current pharmaceutical regimens, adherence percentages, and AI bot consultation flags before the patient walks in.
+              Doktor mengakses ringkasan langsung yang menggabungkan rejimen farmaseutikal semasa, peratusan kepatuhan ubat, dan penanda rujukan bot AI sebelum pesakit tiba.
             </p>
             <div style={styles.featureFooterLink}>
-              <Link to="/auth" style={styles.linkAccent}>View Consultation Schedule &rarr;</Link>
+              <Link to="/auth" style={styles.linkAccent}>Lihat Jadual Perundingan &rarr;</Link>
             </div>
           </div>
         </div>
@@ -134,28 +134,28 @@ export const MainHome: React.FC = () => {
       <section style={styles.workflowSection}>
         <div style={styles.sectionWrapper}>
           <div style={styles.sectionHeader}>
-            <span style={styles.sectionTag}>SEAMLESS INTEGRATION</span>
-            <h2 style={styles.sectionTitle}>How E-Ubat Operates</h2>
-            <p style={styles.sectionDesc}>Zero friction for healthcare providers and effortless for recovering patients.</p>
+            <span style={styles.sectionTag}>INTEGRASI MUDAH</span>
+            <h2 style={styles.sectionTitle}>Cara E-Ubat Beroperasi</h2>
+            <p style={styles.sectionDesc}>Sifar geseran untuk pembekal penjagaan kesihatan dan tanpa usaha untuk pesakit yang sedang pulih.</p>
           </div>
 
           <div style={styles.stepsGrid}>
             <div style={styles.stepCard}>
               <div style={styles.stepBadge}>01</div>
-              <h4 style={styles.stepTitle}>Clinical Intake</h4>
-              <p style={styles.stepText}>Staff registers patient details and assigns prescribed pharmaceuticals upon discharge.</p>
+              <h4 style={styles.stepTitle}>Pendaftaran Klinikal</h4>
+              <p style={styles.stepText}>Staf mendaftar maklumat pesakit dan menetapkan ubat yang dipreskripsi semasa discaj.</p>
             </div>
 
             <div style={styles.stepCard}>
               <div style={styles.stepBadge}>02</div>
-              <h4 style={styles.stepTitle}>Instant QR Pairing</h4>
-              <p style={styles.stepText}>Patient scans their personalized QR code with their mobile device to launch the Telegram AI bot.</p>
+              <h4 style={styles.stepTitle}>Pasangan QR Segera</h4>
+              <p style={styles.stepText}>Pesakit mengimbas kod QR peribadi mereka dengan peranti mudah alih untuk memulakan bot AI Telegram.</p>
             </div>
 
             <div style={styles.stepCard}>
               <div style={styles.stepBadge}>03</div>
-              <h4 style={styles.stepTitle}>Active Surveillance</h4>
-              <p style={styles.stepText}>Daily check-ins report telemetry back to the hospital metrics dashboard in real time.</p>
+              <h4 style={styles.stepTitle}>Pemantauan Aktif</h4>
+              <p style={styles.stepText}>Semakan harian melaporkan telemetri ke papan pemuka metrik hospital secara masa nyata.</p>
             </div>
           </div>
         </div>
@@ -165,15 +165,15 @@ export const MainHome: React.FC = () => {
       <section style={styles.sponsorSection}>
         <div style={styles.sponsorCard}>
           <div style={styles.sponsorContent}>
-            <div style={styles.sponsorBadge}>SPONSORED HEALTHCARE NETWORK</div>
-            <h3 style={styles.sponsorTitle}>ExpressMed Healthcare Logistics & Pharmacy Fulfilment</h3>
+            <div style={styles.sponsorBadge}>RANGKAIAN PENJAGAAN KESIHATAN DITAJA</div>
+            <h3 style={styles.sponsorTitle}>ExpressMed Logistik Penjagaan Kesihatan & Pengisi Farmasi</h3>
             <p style={styles.sponsorText}>
-              Ensure uninterrupted compliance with cold-chain verified doorstep delivery for hospital-discharged patients. Certified by national pharmaceutical boards.
+              Pastikan kepatuhan tanpa gangguan dengan penghantaran ke rumah yang disahkan rantai sejuk untuk pesakit yang telah discaj dari hospital. Dipersetujui oleh lembaga farmaseutikal negara.
             </p>
           </div>
           <div style={styles.sponsorAction}>
             <Link to="/auth" style={{ textDecoration: 'none' }}>
-              <Button variant="dark">Explore Network</Button>
+              <Button variant="dark">Terokai Rangkaian</Button>
             </Link>
           </div>
         </div>
@@ -186,22 +186,22 @@ export const MainHome: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
               <span style={{ fontSize: '1.2rem' }}>🛡️</span>
               <strong style={{ color: '#0f172a', fontSize: '1rem', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
-                E-Ubat AI
+                E-Ubat
               </strong>
             </div>
             <p style={styles.footerMuted}>
-              Hospital-grade adverse drug reaction surveillance & automated patient companion system.
+              Sistem pemantauan reaksi ubat tahap hospital & rakan pesakit automatik.
             </p>
           </div>
           <div style={styles.footerNav}>
-            <Link to="/auth" style={styles.footerLink}>Patient Intake</Link>
-            <Link to="/auth" style={styles.footerLink}>Safety Metrics</Link>
-            <Link to="/auth" style={styles.footerLink}>Appointments</Link>
-            <Link to="/auth" style={styles.footerLink}>Staff Portal</Link>
+            <Link to="/auth" style={styles.footerLink}>Pendaftaran Pesakit</Link>
+            <Link to="/auth" style={styles.footerLink}>Metrik Keselamatan</Link>
+            <Link to="/auth" style={styles.footerLink}>Temujanji</Link>
+            <Link to="/auth" style={styles.footerLink}>Portal Staf</Link>
           </div>
         </div>
         <div style={styles.footerBottom}>
-          <span>&copy; {new Date().getFullYear()} E-Ubat Clinical Systems. Built for High-Impact Healthcare.</span>
+          <span>&copy; {new Date().getFullYear()} Sistem Klinikal E-Ubat. Dibina untuk Penjagaan Kesihatan Berimpak Tinggi.</span>
         </div>
       </footer>
     </div>
