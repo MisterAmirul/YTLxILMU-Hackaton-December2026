@@ -10,6 +10,8 @@ from telegram.ext import (
 from app.config import TELEGRAM_BOT_TOKEN
 from app.db import (
     confirm_medication_taken,
+    get_active_medications_by_chat_id,
+    get_conn,
     get_patient_by_chat_id,
     log_interaction,
     mark_appointment_arrived,
@@ -53,6 +55,63 @@ async def handle_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     )
 
 
+def build_medication_status_keyboard(
+    meds: list[dict], taken_ids: set[str]
+) -> InlineKeyboardMarkup:
+    """Keyboard showing each medication individually; already-taken ones disabled (✅)."""
+    buttons = []
+    for m in meds:
+        pid = str(m["prescription_id"])
+        if pid in taken_ids:
+            buttons.append(
+                [InlineKeyboardButton(f"✅ {m['product_name'][:22]} — sudah direkod", callback_data=f"noop:{pid}")]
+            )
+        else:
+            buttons.append(
+                [InlineKeyboardButton(f"Dah makan: {m['product_name'][:22]}", callback_data=f"taken:{pid}")]
+            )
+    buttons.append([InlineKeyboardButton("Ada kesan sampingan", callback_data="side_effect:menu")])
+    return InlineKeyboardMarkup(buttons)
+
+
+async def refresh_medication_message(query, chat_id: str, confirm_line: str) -> None:
+    """Re-render the reminder message: keep all buttons, mark taken ones ✅."""
+    meds = get_active_medications_by_chat_id(chat_id)
+    if not meds:
+        await query.edit_message_text(confirm_line)
+        return
+
+    # Meds already confirmed as TAKEN in DB for this patient (last 30 minutes)
+    patient = get_patient_by_chat_id(chat_id)
+    taken_ids: set[str] = set()
+    if patient:
+        with get_conn() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT DISTINCT prescription_id FROM interaction_logs
+                WHERE patient_id = %s
+                  AND event_type = 'MED_REMINDER' AND status = 'TAKEN'
+                  AND created_at > NOW() - INTERVAL '30 minutes'
+                """,
+                (patient["id"],),
+            )
+            taken_ids = {str(r["prescription_id"]) for r in cur.fetchall() if r["prescription_id"]}
+
+    med_lines = "\n".join(
+        f"{'✅' if str(m['prescription_id']) in taken_ids else '•'} {m['product_name']} — {m['dose_per_intake']}"
+        + (f" ({m['meal_instruction']})" if m.get("meal_instruction") else "")
+        for m in meds
+    )
+    text = (
+        f"Peringatan Ubat E-Ubat\n\n"
+        f"Hai {meds[0]['full_name']}, sudah tiba masanya untuk mengambil ubat anda:\n"
+        f"{med_lines}\n\n{confirm_line}"
+    )
+    await query.edit_message_text(
+        text, reply_markup=build_medication_status_keyboard(meds, taken_ids)
+    )
+
+
 async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     if not query or not query.data or not update.effective_chat:
@@ -73,9 +132,15 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             if remaining is not None and remaining <= 5
             else f"\nBaki ubat: {remaining} biji." if remaining is not None else ""
         )
-        await query.edit_message_text(
-            f"Syabas {res['full_name']}! Rekod 'Dah makan ubat' ({res['product_name']}) telah disimpan.{refill_note}"
+        await refresh_medication_message(
+            query,
+            chat_id,
+            f"Syabas {res['full_name']}! Rekod '{res['product_name']}' telah disimpan.{refill_note}",
         )
+        return
+
+    if action == "noop":
+        # Already-taken button tapped: just acknowledge silently
         return
 
     patient = get_patient_by_chat_id(chat_id)
@@ -168,6 +233,16 @@ def medication_keyboard(prescription_id: str) -> InlineKeyboardMarkup:
             ]
         ]
     )
+
+
+def medication_keyboard_multi(meds: list[dict]) -> InlineKeyboardMarkup:
+    """One button per medication (so each med can be confirmed separately)."""
+    buttons = [
+        [InlineKeyboardButton(f"Dah makan: {m['product_name'][:22]}", callback_data=f"taken:{m['prescription_id']}")]
+        for m in meds
+    ]
+    buttons.append([InlineKeyboardButton("Ada kesan sampingan", callback_data="side_effect:menu")])
+    return InlineKeyboardMarkup(buttons)
 
 
 def appointment_keyboard(appointment_id: str) -> InlineKeyboardMarkup:

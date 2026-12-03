@@ -134,6 +134,24 @@ def log_interaction(
         conn.commit()
 
 
+def get_active_medications_by_chat_id(chat_id: str) -> Optional[list[dict[str, Any]]]:
+    """Get all active medications for the patient bound to this Telegram chat (for button refresh)."""
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT pr.id AS prescription_id, pr.product_name, pr.dose_per_intake,
+                   pr.meal_instruction, pr.remaining_pills, p.full_name
+            FROM prescriptions pr
+            JOIN patients p ON p.id = pr.patient_id
+            WHERE pr.active = TRUE AND p.telegram_chat_id = %s
+            ORDER BY pr.product_name
+            """,
+            (chat_id,),
+        )
+        rows = [dict(r) for r in cur.fetchall()]
+        return rows if rows else None
+
+
 def decrement_pill_count(prescription_id: str) -> Optional[int]:
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute(

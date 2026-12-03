@@ -16,7 +16,7 @@ from app.ilmu_client import extract_discharge_from_pdf
 from app.telegram_bot import (
     appointment_keyboard,
     build_telegram_app,
-    medication_keyboard,
+    medication_keyboard_multi,
 )
 
 MYT = ZoneInfo("Asia/Kuala_Lumpur")
@@ -29,29 +29,41 @@ async def send_due_reminders() -> None:
         return
     hhmm = datetime.now(MYT).strftime("%H:%M")
     due_items = get_due_medication_reminders(hhmm)
+
+    # Group by patient so each patient gets 1 message with ALL their due meds
+    grouped: dict[str, list[dict]] = {}
     for item in due_items:
+        grouped.setdefault(str(item["patient_id"]), []).append(item)
+
+    for patient_id, meds in grouped.items():
+        first = meds[0]
         try:
-            meal = f" ({item['meal_instruction']})" if item.get("meal_instruction") else ""
+            med_lines = "\n".join(
+                f"• {m['product_name']} — {m['dose_per_intake']}"
+                + (f" ({m['meal_instruction']})" if m.get("meal_instruction") else "")
+                for m in meds
+            )
             text = (
                 f"Peringatan Ubat E-Ubat ({hhmm})\n\n"
-                f"Hai {item['full_name']}, sudah tiba masanya untuk mengambil:\n"
-                f"• {item['product_name']} — {item['dose_per_intake']}{meal}"
+                f"Hai {first['full_name']}, sudah tiba masanya untuk mengambil ubat anda:\n"
+                f"{med_lines}"
             )
             await telegram_app.bot.send_message(
-                chat_id=item["telegram_chat_id"],
+                chat_id=first["telegram_chat_id"],
                 text=text,
-                reply_markup=medication_keyboard(str(item["prescription_id"])),
+                reply_markup=medication_keyboard_multi(meds),
             )
-            log_interaction(
-                patient_id=str(item["patient_id"]),
-                event_type="MED_REMINDER",
-                status="SENT",
-                medication_name=item["product_name"],
-                prescription_id=str(item["prescription_id"]),
-                patient_reply=f"Peringatan automatik dihantar ({hhmm})",
-            )
+            for m in meds:
+                log_interaction(
+                    patient_id=patient_id,
+                    event_type="MED_REMINDER",
+                    status="SENT",
+                    medication_name=m["product_name"],
+                    prescription_id=str(m["prescription_id"]),
+                    patient_reply=f"Peringatan automatik dihantar ({hhmm})",
+                )
         except Exception as exc:
-            print(f"Failed to send reminder to {item['mrn']}: {exc}")
+            print(f"Failed to send reminder to {first.get('mrn')}: {exc}")
 
 
 @asynccontextmanager
@@ -150,7 +162,6 @@ async def trigger_cron_now(
     grouped: dict[str, list[dict]] = {}
     for item in items:
         grouped.setdefault(str(item["patient_id"]), []).append(item)
-
     sent_count = 0
     for patient_id, meds in grouped.items():
         first = meds[0]
@@ -164,18 +175,10 @@ async def trigger_cron_now(
             f"Hai {first['full_name']}, sudah tiba masanya untuk mengambil ubat anda:\n"
             f"{med_lines}"
         )
-        from telegram import InlineKeyboardButton, InlineKeyboardMarkup
-
-        buttons = [
-            [InlineKeyboardButton(f"Dah makan: {m['product_name'][:22]}", callback_data=f"taken:{m['prescription_id']}")]
-            for m in meds
-        ]
-        buttons.append([InlineKeyboardButton("Ada kesan sampingan", callback_data=f"side_effect:{first['prescription_id']}")])
-
         await telegram_app.bot.send_message(
             chat_id=first["telegram_chat_id"],
             text=text,
-            reply_markup=InlineKeyboardMarkup(buttons),
+            reply_markup=medication_keyboard_multi(meds),
         )
         for m in meds:
             log_interaction(
@@ -194,3 +197,4 @@ async def trigger_cron_now(
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("app.main:app", host="0.0.0.0", port=PORT)
+
