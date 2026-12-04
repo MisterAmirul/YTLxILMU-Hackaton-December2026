@@ -7,12 +7,31 @@ import type { MonitoringLog, Patient } from '../types/patient';
 
 type FilterTab = 'ALL' | 'MED_REMINDER' | 'SIDE_EFFECT' | 'APPOINTMENT_ARRIVAL';
 
+const EVENT_TYPE_LABELS: Record<string, string> = {
+  MED_REMINDER: 'Peringatan Ubat',
+  SIDE_EFFECT: 'Kesan Sampingan',
+  APPOINTMENT_ARRIVAL: 'Ketibaan Hospital',
+  EMERGENCY: 'Kecemasan',
+  CHAT: 'Sembang',
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  SENT: 'Dihantar',
+  TAKEN: 'Diambil',
+  MISSED: 'Terlepas',
+  ARRIVED: 'Tiba',
+  ALERT: 'AMARAN',
+  RESOLVED: 'Selesai',
+};
+
 export const PatientsManagement: React.FC = () => {
   const [patients, setPatients] = useState<Patient[]>(MOCK_PATIENTS);
   const [logs, setLogs] = useState<MonitoringLog[]>(MOCK_MONITORING_LOGS);
   const [activeTab, setActiveTab] = useState<FilterTab>('ALL');
+  const [selectedMrn, setSelectedMrn] = useState<string>('ALL');
   const [isLive, setIsLive] = useState(false);
   const [triggerMsg, setTriggerMsg] = useState<string | null>(null);
+  const [triggeringMrn, setTriggeringMrn] = useState<string | null>(null);
 
   const loadMonitoring = async () => {
     try {
@@ -27,17 +46,22 @@ export const PatientsManagement: React.FC = () => {
     }
   };
 
-  const handleTriggerReminders = async () => {
+  const handleTriggerPatientReminder = async (patient: Patient) => {
     setTriggerMsg(null);
+    setTriggeringMrn(patient.mrn);
     try {
       const res = await apiFetch<{ sentCount: number }>('/api/patients/trigger-reminders', {
         method: 'POST',
-        body: JSON.stringify({}),
+        body: JSON.stringify({ mrn: patient.mrn }),
       });
-      setTriggerMsg(`Sent ${res.sentCount} Telegram reminder(s) now.`);
+      setTriggerMsg(
+        `${res.sentCount} peringatan Telegram dihantar kepada ${patient.fullName} (${patient.mrn}).`
+      );
       await loadMonitoring();
     } catch (err) {
-      setTriggerMsg(`Failed to trigger reminders: ${(err as Error).message}`);
+      setTriggerMsg(`Gagal menghantar peringatan: ${(err as Error).message}`);
+    } finally {
+      setTriggeringMrn(null);
     }
   };
 
@@ -45,8 +69,24 @@ export const PatientsManagement: React.FC = () => {
     loadMonitoring();
   }, []);
 
-  const filteredLogs =
+  const tabFilteredLogs =
     activeTab === 'ALL' ? logs : logs.filter((l) => l.eventType === activeTab);
+  const filteredLogs =
+    selectedMrn === 'ALL'
+      ? tabFilteredLogs
+      : tabFilteredLogs.filter((l) => l.mrn === selectedMrn);
+
+  const groupedLogs = filteredLogs.reduce<
+    { mrn: string; patientName: string; logs: MonitoringLog[] }[]
+  >((acc, log) => {
+    const existing = acc.find((g) => g.mrn === log.mrn);
+    if (existing) {
+      existing.logs.push(log);
+    } else {
+      acc.push({ mrn: log.mrn, patientName: log.patientName, logs: [log] });
+    }
+    return acc;
+  }, []);
 
   const overallAdherence =
     patients.length > 0
@@ -62,21 +102,18 @@ export const PatientsManagement: React.FC = () => {
       <main style={styles.container}>
         <div style={styles.pageHeader}>
           <div>
-            <h1 style={styles.title}>Patient Response & Adherence Monitor</h1>
+            <h1 style={styles.title}>Pemantauan Respons & Kepatuhan Pesakit</h1>
             <p style={styles.subtitle}>
-              Tracks Telegram check-ins ("Dah makan ubat", side-effect follow-ups, and hospital arrival confirmations) with accumulated reminder success %.
+              Menjejak semakan Telegram ("Dah makan ubat", susulan kesan sampingan, dan pengesahan ketibaan hospital) dengan kadar kejayaan peringatan terkumpul.
             </p>
           </div>
           <div style={styles.headerRight}>
             <div style={styles.kpiPill}>
               <span style={styles.kpiValue}>{overallAdherence}%</span>
-              <span style={styles.kpiLabel}>Accumulated Reminder Success</span>
+              <span style={styles.kpiLabel}>Kadar Kejayaan Peringatan Terkumpul</span>
             </div>
-            <Button variant="primary" onClick={handleTriggerReminders}>
-              Trigger Reminder Now (Demo)
-            </Button>
             <Button variant="secondary" onClick={loadMonitoring}>
-              {isLive ? 'Refresh Live' : 'Refresh (Demo)'}
+              {isLive ? 'Segar Semula (Langsung)' : 'Segar Semula (Demo)'}
             </Button>
           </div>
         </div>
@@ -89,7 +126,7 @@ export const PatientsManagement: React.FC = () => {
 
         {/* Per-patient Reminder Success % */}
         <section style={styles.card}>
-          <h2 style={styles.sectionTitle}>Patient Accumulated Reminder Success</h2>
+          <h2 style={styles.sectionTitle}>Kadar Kejayaan Peringatan Terkumpul Pesakit</h2>
           <div style={styles.adherenceGrid}>
             {patients.map((p) => {
               const rate = p.adherenceRate ?? 0;
@@ -114,7 +151,34 @@ export const PatientsManagement: React.FC = () => {
                     />
                   </div>
                   <div style={styles.subText}>
-                    {p.takenCount ?? 0} of {p.totalReminders ?? 0} reminders confirmed ("Dah makan ubat")
+                    {p.takenCount ?? 0} daripada {p.totalReminders ?? 0} peringatan disahkan ("Dah makan ubat")
+                  </div>
+                  <div style={styles.cardActions}>
+                    <button
+                      onClick={() => handleTriggerPatientReminder(p)}
+                      disabled={!p.telegramBotConnected || triggeringMrn === p.mrn}
+                      title={
+                        !p.telegramBotConnected
+                          ? 'Pesakit belum berhubung dengan Telegram'
+                          : `Hantar peringatan demo kepada ${p.fullName}`
+                      }
+                      style={{
+                        ...styles.cardBtnPrimary,
+                        opacity: !p.telegramBotConnected || triggeringMrn === p.mrn ? 0.5 : 1,
+                        cursor:
+                          !p.telegramBotConnected || triggeringMrn === p.mrn
+                            ? 'not-allowed'
+                            : 'pointer',
+                      }}
+                    >
+                      {triggeringMrn === p.mrn ? 'Menghantar...' : 'Hantar Peringatan (Demo)'}
+                    </button>
+                    <button
+                      onClick={() => setSelectedMrn(p.mrn)}
+                      style={styles.cardBtnSecondary}
+                    >
+                      Lihat Log
+                    </button>
                   </div>
                 </div>
               );
@@ -125,14 +189,26 @@ export const PatientsManagement: React.FC = () => {
         {/* Response Stream */}
         <section style={{ ...styles.card, marginTop: '24px' }}>
           <div style={styles.feedHeader}>
-            <h2 style={styles.sectionTitle}>Telegram Patient Responses</h2>
+            <h2 style={styles.sectionTitle}>Respons Pesakit Telegram</h2>
             <div style={styles.tabs}>
+              <select
+                value={selectedMrn}
+                onChange={(e) => setSelectedMrn(e.target.value)}
+                style={styles.patientSelect}
+              >
+                <option value="ALL">Semua Pesakit (Dikumpulkan)</option>
+                {patients.map((p) => (
+                  <option key={p.mrn} value={p.mrn}>
+                    {p.mrn} — {p.fullName}
+                  </option>
+                ))}
+              </select>
               {(
                 [
-                  ['ALL', 'All Responses'],
+                  ['ALL', 'Semua Respons'],
                   ['MED_REMINDER', 'Dah Makan Ubat'],
-                  ['SIDE_EFFECT', 'Side Effects'],
-                  ['APPOINTMENT_ARRIVAL', 'Hospital Arrival'],
+                  ['SIDE_EFFECT', 'Kesan Sampingan'],
+                  ['APPOINTMENT_ARRIVAL', 'Ketibaan Hospital'],
                 ] as [FilterTab, string][]
               ).map(([key, label]) => (
                 <button
@@ -149,26 +225,42 @@ export const PatientsManagement: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '16px' }}>
-            {filteredLogs.map((log) => (
-              <div key={log.id} style={styles.logRow}>
-                <div style={styles.logLeft}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <span style={styles.mrnTag}>{log.mrn}</span>
-                    <strong>{log.patientName}</strong>
-                    <span style={styles.eventPill}>{log.eventType}</span>
-                    {log.medicationName && (
-                      <span style={styles.subText}>· {log.medicationName}</span>
-                    )}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '16px' }}>
+            {groupedLogs.length === 0 && (
+              <div style={styles.subText}>Tiada rekod respons untuk penapis ini.</div>
+            )}
+            {groupedLogs.map((group) => (
+              <div key={group.mrn} style={styles.patientGroup}>
+                <div style={styles.patientGroupHeader}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={styles.mrnTag}>{group.mrn}</span>
+                    <strong style={{ color: '#0f172a', fontSize: '0.95rem' }}>
+                      {group.patientName}
+                    </strong>
                   </div>
-                  <div style={styles.replyText}>"{log.patientReply}"</div>
-                  {log.aiTriageSummary && (
-                    <div style={styles.aiBox}>{log.aiTriageSummary}</div>
-                  )}
+                  <span style={styles.subText}>{group.logs.length} rekod</span>
                 </div>
-                <div style={styles.logRight}>
-                  <span style={styles.statusPill}>{log.status}</span>
-                  <div style={styles.subText}>{log.createdAt}</div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {group.logs.map((log) => (
+                    <div key={log.id} style={styles.logRow}>
+                      <div style={styles.logLeft}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          <span style={styles.eventPill}>{EVENT_TYPE_LABELS[log.eventType] || log.eventType}</span>
+                          {log.medicationName && (
+                            <span style={styles.subText}>· {log.medicationName}</span>
+                          )}
+                        </div>
+                        <div style={styles.replyText}>"{log.patientReply}"</div>
+                        {log.aiTriageSummary && (
+                          <div style={styles.aiBox}>{log.aiTriageSummary}</div>
+                        )}
+                      </div>
+                      <div style={styles.logRight}>
+                        <span style={styles.statusPill}>{STATUS_LABELS[log.status] || log.status}</span>
+                        <div style={styles.subText}>{log.createdAt}</div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             ))}
@@ -213,4 +305,10 @@ const styles: Record<string, React.CSSProperties> = {
   replyText: { marginTop: '6px', fontSize: '0.92rem', color: '#0f172a', fontWeight: 500 },
   aiBox: { marginTop: '8px', backgroundColor: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', padding: '8px 10px', borderRadius: '8px', fontSize: '0.82rem' },
   statusPill: { display: 'inline-block', padding: '3px 9px', borderRadius: '999px', fontSize: '0.74rem', fontWeight: 700, backgroundColor: '#ecfdf5', color: '#065f46', marginBottom: '4px' },
+  cardActions: { display: 'flex', gap: '8px', marginTop: '12px' },
+  cardBtnPrimary: { flex: 1, border: 'none', backgroundColor: '#0f766e', color: '#fff', padding: '7px 10px', borderRadius: '8px', fontSize: '0.78rem', fontWeight: 600 },
+  cardBtnSecondary: { border: '1px solid #cbd5e1', backgroundColor: '#fff', color: '#334155', padding: '7px 10px', borderRadius: '8px', fontSize: '0.78rem', fontWeight: 600, cursor: 'pointer' },
+  patientSelect: { border: '1px solid #cbd5e1', backgroundColor: '#fff', color: '#0f172a', padding: '6px 10px', borderRadius: '8px', fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer' },
+  patientGroup: { border: '1px solid #e2e8f0', borderRadius: '12px', padding: '14px', backgroundColor: '#fff' },
+  patientGroupHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '10px', marginBottom: '10px', borderBottom: '1px solid #f1f5f9' },
 };

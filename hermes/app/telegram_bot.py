@@ -58,7 +58,9 @@ async def handle_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
 def build_medication_status_keyboard(
     meds: list[dict], taken_ids: set[str]
 ) -> InlineKeyboardMarkup:
-    """Keyboard showing each medication individually; already-taken ones disabled (✅)."""
+    """Keyboard showing each medication individually; already-taken ones disabled (✅).
+    Shows 'Ada kesan sampingan' only after at least one medication is confirmed taken.
+    """
     buttons = []
     for m in meds:
         pid = str(m["prescription_id"])
@@ -70,7 +72,8 @@ def build_medication_status_keyboard(
             buttons.append(
                 [InlineKeyboardButton(f"Dah makan: {m['product_name'][:22]}", callback_data=f"taken:{pid}")]
             )
-    buttons.append([InlineKeyboardButton("Ada kesan sampingan", callback_data="side_effect:menu")])
+    if taken_ids:
+        buttons.append([InlineKeyboardButton("Ada kesan sampingan", callback_data="side_effect:menu")])
     return InlineKeyboardMarkup(buttons)
 
 
@@ -189,6 +192,9 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     elif intent == "SIDE_EFFECT":
         event_type = "SIDE_EFFECT"
         status = "ALERT" if severity in ("High", "Medium") else "SENT"
+    elif intent == "RESCHEDULE":
+        event_type = "APPOINTMENT_ARRIVAL"
+        status = "ALERT"
     else:
         event_type = "CHAT"
         status = "SENT"
@@ -236,12 +242,11 @@ def medication_keyboard(prescription_id: str) -> InlineKeyboardMarkup:
 
 
 def medication_keyboard_multi(meds: list[dict]) -> InlineKeyboardMarkup:
-    """One button per medication (so each med can be confirmed separately)."""
+    """One button per medication; side-effect button appears only after 'Dah makan' is tapped."""
     buttons = [
         [InlineKeyboardButton(f"Dah makan: {m['product_name'][:22]}", callback_data=f"taken:{m['prescription_id']}")]
         for m in meds
     ]
-    buttons.append([InlineKeyboardButton("Ada kesan sampingan", callback_data="side_effect:menu")])
     return InlineKeyboardMarkup(buttons)
 
 
