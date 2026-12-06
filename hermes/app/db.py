@@ -43,6 +43,17 @@ def confirm_medication_taken(chat_id: str, prescription_id: str) -> Optional[dic
 
 def pair_patient_telegram(mrn: str, chat_id: str, username: Optional[str]) -> Optional[dict[str, Any]]:
     with get_conn() as conn, conn.cursor() as cur:
+        # Release this chat_id if it was previously paired to another patient (e.g., demo re-pairing)
+        cur.execute(
+            """
+            UPDATE patients
+            SET telegram_chat_id = NULL,
+                telegram_bot_connected = FALSE,
+                updated_at = NOW()
+            WHERE telegram_chat_id = %s AND mrn <> %s
+            """,
+            (chat_id, mrn),
+        )
         cur.execute(
             """
             UPDATE patients
@@ -96,6 +107,20 @@ def get_patient_by_chat_id(chat_id: str) -> Optional[dict[str, Any]]:
             (patient["id"],),
         )
         patient["medications"] = cur.fetchall()
+
+        cur.execute(
+            """
+            SELECT appointment_type, department,
+                   TO_CHAR(scheduled_at AT TIME ZONE 'Asia/Kuala_Lumpur', 'YYYY-MM-DD HH24:MI') AS scheduled_str,
+                   status, fasting_required, doctor_remarks
+            FROM appointments
+            WHERE patient_id = %s AND status != 'Completed'
+            ORDER BY scheduled_at ASC
+            LIMIT 5
+            """,
+            (patient["id"],),
+        )
+        patient["appointments"] = cur.fetchall()
         return dict(patient)
 
 
