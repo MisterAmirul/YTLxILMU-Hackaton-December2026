@@ -183,7 +183,10 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         )
         return
 
-    await update.effective_chat.send_action("typing")
+    try:
+        await update.effective_chat.send_action("typing")
+    except Exception:
+        pass
     try:
         triage = await triage_patient_message(patient, update.message.text)
     except Exception as exc:
@@ -230,13 +233,24 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         severity=severity,
     )
 
-    await update.message.reply_text(reply_text)
+    try:
+        await update.message.reply_text(reply_text)
+    except Exception:
+        await update.message.reply_text(reply_text)
 
 
 def build_telegram_app() -> Application | None:
     if not TELEGRAM_BOT_TOKEN:
         return None
-    app = Application.builder().token(TELEGRAM_BOT_TOKEN).build()
+    app = (
+        Application.builder()
+        .token(TELEGRAM_BOT_TOKEN)
+        .connect_timeout(20.0)
+        .read_timeout(20.0)
+        .write_timeout(20.0)
+        .pool_timeout(20.0)
+        .build()
+    )
     app.add_handler(CommandHandler("start", handle_start))
     app.add_handler(CallbackQueryHandler(handle_callback))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
