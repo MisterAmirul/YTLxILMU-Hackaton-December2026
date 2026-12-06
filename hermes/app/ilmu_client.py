@@ -38,7 +38,7 @@ DISCHARGE_OCR_PROMPT = """Anda adalah pembantu klinikal AI. Ekstrak maklumat dar
       "dose_per_intake": "string",
       "frequency_per_day": 1,
       "meal_instruction": "string",
-      "schedule_times": ["08:00"],
+      "schedule_times": ["08:00"], // WAJIB format 24-jam HH:MM (contoh: "08:00", "22:30", bukan "10:30 PM")
       "duration_days": 30,
       "total_pills_dispensed": 30
     }
@@ -50,6 +50,30 @@ DISCHARGE_OCR_PROMPT = """Anda adalah pembantu klinikal AI. Ekstrak maklumat dar
     "doctor_remarks": "string"
   }
 }"""
+
+
+def _normalize_hhmm(raw_time: str) -> str:
+    s = raw_time.strip().upper()
+    m = re.match(r"^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$", s)
+    if not m:
+        return raw_time.strip()
+    hour = int(m.group(1))
+    minute = int(m.group(2))
+    ampm = m.group(3)
+    if ampm == "PM" and hour < 12:
+        hour += 12
+    elif ampm == "AM" and hour == 12:
+        hour = 0
+    return f"{hour:02d}:{minute:02d}"
+
+
+def _normalize_schedule_times(parsed: dict[str, Any]) -> dict[str, Any]:
+    for med in parsed.get("medications") or []:
+        if isinstance(med, dict) and isinstance(med.get("schedule_times"), list):
+            med["schedule_times"] = [
+                _normalize_hhmm(str(t)) for t in med["schedule_times"] if str(t).strip()
+            ]
+    return parsed
 
 
 def _parse_json_response(raw_text: str) -> dict[str, Any]:
@@ -151,7 +175,7 @@ async def extract_discharge_from_pdf(pdf_bytes: bytes) -> dict[str, Any]:
         timeout=45.0,
     )
     raw_text = _extract_text_from_ilmu_response(data)
-    return _parse_json_response(raw_text)
+    return _normalize_schedule_times(_parse_json_response(raw_text))
 
 
 async def triage_patient_message(

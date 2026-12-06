@@ -14,6 +14,23 @@ export function buildTelegramQrUrl(mrn: string): string {
   return `https://t.me/${bot}?start=${encodeURIComponent(mrn)}`;
 }
 
+function normalizeHhmm(rawTime: string): string {
+  const s = rawTime.trim().toUpperCase();
+  const match = /^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/.exec(s);
+  if (!match) return rawTime.trim();
+  let hour = parseInt(match[1], 10);
+  const minute = parseInt(match[2], 10);
+  const ampm = match[3];
+  if (ampm === 'PM' && hour < 12) hour += 12;
+  else if (ampm === 'AM' && hour === 12) hour = 0;
+  return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+}
+
+function normalizeScheduleTimes(times?: string[]): string[] {
+  if (!Array.isArray(times) || times.length === 0) return ['08:00'];
+  return times.map((t) => normalizeHhmm(String(t))).filter(Boolean);
+}
+
 export async function saveDischargeRecord(
   payload: DischargePayload
 ): Promise<SavedDischargeResult> {
@@ -122,7 +139,7 @@ export async function saveDischargeRecord(
           med.dose_per_intake,
           med.frequency_per_day ?? 1,
           med.meal_instruction || null,
-          JSON.stringify(med.schedule_times || ['08:00']),
+          JSON.stringify(normalizeScheduleTimes(med.schedule_times)),
           med.duration_days ?? 30,
           totalPills,
         ]
