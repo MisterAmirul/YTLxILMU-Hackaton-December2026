@@ -54,7 +54,28 @@ DISCHARGE_OCR_PROMPT = """Anda adalah pembantu klinikal AI. Ekstrak maklumat dar
 
 def _parse_json_response(raw_text: str) -> dict[str, Any]:
     cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip(), flags=re.IGNORECASE)
-    return json.loads(cleaned)
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        match = re.search(r"\{.*\}", cleaned, flags=re.DOTALL)
+        if match:
+            return json.loads(match.group(0))
+        raise
+
+
+def _extract_text_from_ilmu_response(data: dict[str, Any]) -> str:
+    content = data.get("content") or []
+    text_parts = [
+        block["text"]
+        for block in content
+        if isinstance(block, dict) and block.get("type") == "text" and block.get("text")
+    ]
+    if text_parts:
+        return "\n".join(text_parts)
+    for block in content:
+        if isinstance(block, dict) and isinstance(block.get("text"), str):
+            return block["text"]
+    raise KeyError(f"No text block in ILMU response content: {content}")
 
 
 def _pdf_bytes_to_base64_images(pdf_bytes: bytes, max_pages: int = 3) -> list[str]:
@@ -129,7 +150,7 @@ async def extract_discharge_from_pdf(pdf_bytes: bytes) -> dict[str, Any]:
         },
         timeout=45.0,
     )
-    raw_text = data["content"][0]["text"]
+    raw_text = _extract_text_from_ilmu_response(data)
     return _parse_json_response(raw_text)
 
 
@@ -145,43 +166,58 @@ async def triage_patient_message(
         }
 
     meds_summary = ", ".join(
-        f"{m['product_name']} ({m['dose_per_intake']}, {m.get('meal_instruction') or ''})"
+        f"{m['product_name']} ({m['dose_per_intake']}, {m.get('meal_instruction') or 'ikut arahan'}, baki {m.get('remaining_pills', '?')} biji)"
         for m in patient_ctx.get("medications", [])
     )
 
+    appts_summary = ", ".join(
+        f"{a['appointment_type']} di {a['department']} pada {a['scheduled_str']}"
+        + (" [PERLU PUASA]" if a.get("fasting_required") else "")
+        + (f" (Catatan: {a['doctor_remarks']})" if a.get("doctor_remarks") else "")
+        for a in patient_ctx.get("appointments", [])
+    )
+
     system_prompt = (
-        "Anda ialah pembantu kesihatan E-Ubat yang mesra warga emas dan sentiasa berbahasa Melayu.\n"
-        "SKOP TUGAS KETAT:\n"
-        "1. Jawab HANYA perkara berkaitan: (a) jadual & cara makan ubat, (b) kesan sampingan ubat, "
-        "(c) kecemasan perubatan, dan (d) maklumat temujanji klinik/farmasi.\n"
+        "Anda ialah Pembantu Perubatan AI E-Ubat yang berpengetahuan klinikal, mesra warga emas, dan sentiasa berbahasa Melayu.\n"
+        "SKOP TUGAS & PERATURAN KLINIKAL:\n"
+        "1. Jawab HANYA perkara berkaitan: (a) jadual, dos & cara makan ubat pesakit, (b) konsultasi & tip keselamatan kesan sampingan ubat, "
+        "(c) kecemasan perubatan, dan (d) maklumat atau permintaan tukar tarikh temujanji klinik/farmasi.\n"
         "2. Jika pesakit sekadar menyapa (contoh: 'hi', 'salam', 'hello'), tetapkan intent='GREETING' dan severity='Low'.\n"
-        "3. Jika pesakit bertanya topik luar (contoh: politik, hiburan, pengaturcaraan, soalan umum), "
-        "tolak dengan sopan: 'Maaf, saya hanya membantu urusan ubat, kesan sampingan, dan temujanji hospital anda.' dan tetapkan intent='QUESTION'.\n"
-        "4. JANGAN sekali-kali mengubah dos ubat atau memberi preskripsi baharu; nasihatkan rujuk doktor/ahli farmasi.\n"
-        "5. Jika ada tanda bahaya (sakit dada, sesak nafas, pengsan, bengkak teruk, pendarahan), "
-        "tetapkan intent='EMERGENCY' dan severity='Critical'.\n\n"
+        "3. KESAN SAMPINGAN (SIDE_EFFECT): Terangkan secara ringkas punca yang mungkin daripada ubat aktif mereka dan beri tip penjagaan kendiri yang selamat "
+        "(contoh: pening ringan -> duduk/bangun perlahan dan minum air; ketidakselesaan perut -> ambil ubat selepas makan; bengkak kaki/ruam -> pantau dan maklumkan doktor). "
+        "JANGAN sekali-kali mengubah dos atau menghentikan ubat tanpa arahan doktor/ahli farmasi.\n"
+        "4. KECEMASAN (EMERGENCY): Jika pesakit mengadu sakit dada, sesak nafas, pengsan, bengkak muka/lidah, atau pendarahan teruk, "
+        "tetapkan intent='EMERGENCY', severity='Critical', dan WAJIB nyatakan:\n"
+        "   - Hubungi 999 segera untuk ambulans/kecemasan di Malaysia.\n"
+        "   - Atau terus ke Jabatan Kecemasan & Trauma Hospital Cyberjaya (beroperasi 24/7) / talian utama 03-8873 3500.\n"
+        "5. TUKAR TEMUJANJI (RESCHEDULE): Jika pesakit mahu menukar/menjadualkan semula tarikh TCA atau ambil ubat farmasi, "
+        "tetapkan intent='RESCHEDULE', severity='Medium', dan maklumkan bahawa permintaan mereka telah direkodkan untuk tindakan Pegawai Perubatan/Klinik "
+        "(mereka juga boleh menghubungi Hospital Cyberjaya di 03-8873 3500).\n"
+        "6. Jika pesakit bertanya topik luar (politik, hiburan, pengaturcaraan, soalan umum), tolak dengan sopan: "
+        "'Maaf, saya hanya membantu urusan ubat, kesan sampingan, dan temujanji hospital anda.' (intent='QUESTION').\n\n"
         "Pulangkan JSON SAHAJA mengikut format tepat ini:\n"
-        '{"intent": "GREETING"|"QUESTION"|"SIDE_EFFECT"|"EMERGENCY", '
+        '{"intent": "GREETING"|"QUESTION"|"SIDE_EFFECT"|"EMERGENCY"|"RESCHEDULE", '
         '"severity": "Low"|"Medium"|"High"|"Critical", '
-        '"reply_bm": "Jawapan ringkas, jelas & empati dalam Bahasa Melayu", '
-        '"triage_summary": "Ringkasan klinikal ringkas untuk doktor"}'
+        '"reply_bm": "Jawapan konsultasi yang jelas, empati & mudah difahami warga emas dalam Bahasa Melayu", '
+        '"triage_summary": "Ringkasan klinikal / tindakan untuk doktor & pegawai perubatan"}'
     )
 
     user_prompt = (
         f"Pesakit: {patient_ctx.get('full_name')} | Diagnosis: {patient_ctx.get('diagnosis')}\n"
         f"Ubat aktif: {meds_summary or 'Tiada'}\n"
+        f"Temujanji akan datang: {appts_summary or 'Tiada'}\n"
         f"Mesej pesakit: {message_text}"
     )
 
     data = await _post_ilmu_with_fallback(
         {
             "model": ILMU_CHAT_MODEL,
-            "max_tokens": 512,
+            "max_tokens": 700,
             "temperature": 0.2,
             "system": system_prompt,
             "messages": [{"role": "user", "content": user_prompt}],
         },
         timeout=25.0,
     )
-    raw = data["content"][0]["text"]
+    raw = _extract_text_from_ilmu_response(data)
     return _parse_json_response(raw)

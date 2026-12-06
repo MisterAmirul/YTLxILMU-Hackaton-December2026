@@ -183,7 +183,20 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         )
         return
 
-    triage = await triage_patient_message(patient, update.message.text)
+    await update.effective_chat.send_action("typing")
+    try:
+        triage = await triage_patient_message(patient, update.message.text)
+    except Exception as exc:
+        print(f"triage_patient_message failed: {exc}")
+        triage = {
+            "intent": "SIDE_EFFECT",
+            "severity": "Medium",
+            "reply_bm": (
+                "Terima kasih atas makluman anda. Mesej anda telah direkodkan untuk semakan Pegawai Perubatan. "
+                "Jika mengalami gejala teruk seperti sakit dada atau sesak nafas, sila hubungi 999 segera."
+            ),
+            "triage_summary": f"Fallback triage (AI error): {update.message.text}",
+        }
     intent = triage.get("intent", "QUESTION")
     severity = triage.get("severity", "Low")
     if intent == "EMERGENCY" or severity == "Critical":
