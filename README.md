@@ -1,15 +1,16 @@
-# E-Ubat (Team x314) — Paperless Hospital Discharge & AI Medication Companion
+# E-Ubat
+### Paperless Hospital Discharge & AI Medication Companion
 
 <img width="220" alt="E-Ubat Logo" src="https://github.com/user-attachments/assets/9aec77ea-c920-4f27-bbd6-eeab1175fa59" />
 
-
 <br />
 
+> **Developed by Team x314** — **KAiLA Lab**, Universiti Kuala Lumpur Malaysian Institute of Information Technology (**UniKL MIIT**)  
+> *Knowledge of Artificial Intelligence, Learning and Automation*  
+> **Hackathon:** YTL AI Labs — ILMUcode: Jom Bina Hackathon (1–8 December 2026)  
+> **Infrastructure:** Malaysian Data Residency (`ap-southeast-5` + YTL ILMU Sovereign AI)
 
-> **Built for the YTL AI Labs — ILMUcode: Jom Bina Hackathon (1–8 December 2026)**  
-> **Malaysian Data Residency (`ap-southeast-5` + YTL ILMU Sovereign AI)**  
-> **Universiti Kuala Lumpur Malaysian Institute of Information Technology (UniKL MIIT)** — *Knowledge of Artificial Intelligence, Learning and Automation*
-
+---
 **E-Ubat** bridges the post-discharge care gap for elderly patients and caregivers in Malaysia. It converts complex hospital discharge summaries (*Ringkasan Discaj* — containing diagnosis, `OD`/`BD`/`TDS` prescriptions, and `TCA` follow-up appointments) into automated, one-tap **Bahasa Melayu Telegram reminders** and **real-time AI symptom triage** powered by **YTL ILMU**.
 
 ### Contributors
