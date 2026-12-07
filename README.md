@@ -45,8 +45,10 @@ Because live Ministry of Health (KKM) Hospital Information Systems (HIS) operate
 
 ## Visualization on Backend Architecture
 
+Highlighting AWS Architecture(highlight this one)
 <img width="1200" height="1200" alt="6100624530414966092" src="https://github.com/user-attachments/assets/40a79d70-40b2-487a-8da6-ebed1ac592b7" />
 </ br>
+Highlighting Runtime Pipeline
 <img width="1200" height="1200" alt="6100624530414966093" src="https://github.com/user-attachments/assets/66d3fb80-207b-43bb-92d6-edfd07516356" />
 
 
