@@ -9,10 +9,10 @@
 
 ## Live Links & Hackathon Submission Artifacts
 
-* **Live Caregiver & Nurse Portal (`frontend/`):** `[https://yt-lx-ilmu-hackaton-december2026.vercel.app/]`
-* **Live Hospital HIS Simulator (`web-his/`):** `[https://hospital-simulator-one.vercel.app/]`
-* **Demo Video (Max 2 Minutes):** `[Insert YouTube / Loom / Google Drive Link]`
-* **GitHub Repository:** `https://github.com/MisterAmirul/YTLxILMU-hackaton2026`
+* **Live Caregiver & Nurse Portal (`frontend/`):** https://yt-lx-ilmu-hackaton-december2026.vercel.app/
+* **Live Hospital HIS Simulator (`web-his/`):** https://hospital-simulator-one.vercel.app/
+* **Demo Video (Max 2 Minutes):** https://your-video-link-here
+* **GitHub Repository:** https://github.com/MisterAmirul/YTLxILMU-hackaton2026
 
 ---
 
