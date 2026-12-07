@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Button from '../components/button';
 import AppHeader from '../components/AppHeader';
 import { apiFetch } from '../api/client';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { MOCK_SIDE_EFFECTS } from '../data/mockData';
 import type { SideEffectReport } from '../types/patient';
 
@@ -23,21 +24,22 @@ export const MetricsDashboard: React.FC = () => {
     severity: 'Medium' as SideEffectReport['severity'],
   });
 
-  useEffect(() => {
-    apiFetch<{
-      reports: SideEffectReport[];
-      trend: DailyTrendPoint[];
-      reminderStats: { taken: number; missed: number; pending: number };
-    }>('/api/dashboard/metrics')
-      .then((data) => {
-        if (data.reports) setReports(data.reports);
-        if (data.trend) setTrend(data.trend);
-        if (data.reminderStats) setReminderStats(data.reminderStats);
-      })
-      .catch(() => {
-        // fallback to preview data
-      });
-  }, []);
+  const loadMetrics = async () => {
+    try {
+      const data = await apiFetch<{
+        reports: SideEffectReport[];
+        trend: DailyTrendPoint[];
+        reminderStats: { taken: number; missed: number; pending: number };
+      }>('/api/dashboard/metrics');
+      if (data.reports) setReports(data.reports);
+      if (data.trend) setTrend(data.trend);
+      if (data.reminderStats) setReminderStats(data.reminderStats);
+    } catch {
+      // fallback to preview data
+    }
+  };
+
+  useAutoRefresh(loadMetrics, 5000);
 
   const totalReminders = reminderStats.taken + reminderStats.missed + reminderStats.pending;
   const successPct = totalReminders > 0 ? Math.round((reminderStats.taken / totalReminders) * 100) : 0;

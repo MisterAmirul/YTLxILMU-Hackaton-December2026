@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import MainHome from "./pages/MainHome";
 import AuthPage from "./pages/AuthPage";
@@ -7,11 +7,18 @@ import { MetricsDashboard } from "./pages/MetricsDashboard";
 import { Patients } from "./pages/Patients";
 import { PatientsManagement } from "./pages/PatientsManagement";
 import { AppointmentSum } from "./pages/AppointmentSum";
+import { clearLocalSession, hasValidSession } from "./auth/authService";
+
+const SessionExpiredRedirect = () => {
+  useEffect(() => {
+    clearLocalSession();
+  }, []);
+  return <Navigate to="/auth?expired=1" replace />;
+};
 
 // Guard for protected staff routes
 const ProtectedRoute = ({ children }: { children: React.ReactElement }) => {
-  const isAuth = localStorage.getItem("isAuthenticated") === "true";
-  return isAuth ? children : <Navigate to="/auth" replace />;
+  return hasValidSession() ? children : <SessionExpiredRedirect />;
 };
 
 function App() {

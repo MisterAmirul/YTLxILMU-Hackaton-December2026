@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import AppHeader from '../components/AppHeader';
 import Button from '../components/button';
 import { apiFetch } from '../api/client';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { MOCK_MONITORING_LOGS, MOCK_PATIENTS } from '../data/mockData';
 import type { MonitoringLog, Patient } from '../types/patient';
 
@@ -65,9 +66,7 @@ export const PatientsManagement: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    loadMonitoring();
-  }, []);
+  useAutoRefresh(loadMonitoring, 5000);
 
   const tabFilteredLogs =
     activeTab === 'ALL' ? logs : logs.filter((l) => l.eventType === activeTab);

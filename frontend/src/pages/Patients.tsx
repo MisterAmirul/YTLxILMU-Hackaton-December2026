@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import AppHeader from '../components/AppHeader';
 import Button from '../components/button';
 import { apiFetch } from '../api/client';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { MOCK_PATIENTS } from '../data/mockData';
 import type { DischargeHistoryEntry, Patient } from '../types/patient';
 
@@ -17,6 +18,9 @@ export const Patients: React.FC = () => {
       const data = await apiFetch<Patient[]>('/api/patients');
       if (Array.isArray(data)) {
         setPatients(data);
+        setSelectedPatient((prev) =>
+          prev ? data.find((p) => p.id === prev.id) || prev : null
+        );
         setIsLive(true);
       }
     } catch {
@@ -24,9 +28,7 @@ export const Patients: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    loadPatients();
-  }, []);
+  useAutoRefresh(loadPatients, 5000);
 
   const openPatientPopup = (patient: Patient) => {
     setSelectedPatient(patient);

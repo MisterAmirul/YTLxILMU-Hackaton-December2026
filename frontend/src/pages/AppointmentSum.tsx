@@ -1,9 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Button from '../components/button';
 import AppHeader from '../components/AppHeader';
 import { apiFetch } from '../api/client';
+import { useAutoRefresh } from '../hooks/useAutoRefresh';
 import { MOCK_APPOINTMENTS } from '../data/mockData';
 import type { Appointment, AppointmentType } from '../types/patient';
+
+const STATUS_TEXT: Record<string, string> = {
+  Completed: 'Selesai',
+  Confirmed: 'Disahkan',
+  Pending: 'Menunggu',
+  Cancelled: 'Dibatalkan',
+};
 
 export const AppointmentSum: React.FC = () => {
   const [appointments, setAppointments] = useState<Appointment[]>(MOCK_APPOINTMENTS);
@@ -21,9 +29,7 @@ export const AppointmentSum: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    loadAppointments();
-  }, []);
+  useAutoRefresh(loadAppointments, 5000);
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -43,7 +49,7 @@ export const AppointmentSum: React.FC = () => {
     setAppointments((prev) =>
       prev.map((a) => (a.id === apt.id ? { ...a, status: 'Completed' } : a))
     );
-    showToast(`${apt.patientName} (${apt.mrn}) marked as Completed.`);
+    showToast(`${apt.patientName} (${apt.mrn}) telah ditanda sebagai Selesai.`);
   };
 
   const handleMarkArrived = async (apt: Appointment) => {
@@ -59,7 +65,7 @@ export const AppointmentSum: React.FC = () => {
     setAppointments((prev) =>
       prev.map((a) => (a.id === apt.id ? { ...a, arrivedAt: now, status: 'Confirmed' } : a))
     );
-    showToast(`${apt.patientName} marked as arrived.`);
+    showToast(`${apt.patientName} telah ditanda sebagai tiba.`);
   };
 
   const handleTriggerReminder = async (apt: Appointment) => {
@@ -68,7 +74,7 @@ export const AppointmentSum: React.FC = () => {
     } catch {
       // offline preview
     }
-    showToast(`Telegram reminder queued for ${apt.patientName} (${apt.mrn}).`);
+    showToast(`Peringatan Telegram diatur untuk ${apt.patientName} (${apt.mrn}).`);
   };
 
   const uniqueYears = Array.from(
@@ -99,14 +105,19 @@ export const AppointmentSum: React.FC = () => {
       <main style={styles.container}>
         <div style={styles.pageHeader}>
           <div>
-            <h1 style={styles.title}>Clinic Queue & Follow-Up Schedule</h1>
+            <h1 style={styles.title}>Barisan Klinik & Jadual Susulan</h1>
             <p style={styles.subtitle}>
-              Operational queue for Farmasi Refill & Doctor TCA visits—track Telegram hospital arrivals, fasting alerts, and trigger reminders.
+              Barisan operasi untuk lawatan Isi Semula Farmasi & TCA Doktor — jejak ketibaan hospital melalui Telegram, amaran puasa, dan hantar peringatan.
             </p>
           </div>
-          <Button variant="secondary" onClick={loadAppointments}>
-            Refresh Queue
-          </Button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <span style={{ fontSize: '0.78rem', fontWeight: 600, color: '#0f766e', backgroundColor: '#f0fdfa', border: '1px solid #99f6e4', padding: '5px 10px', borderRadius: '999px' }}>
+              Auto-kemaskini 5s
+            </span>
+            <Button variant="secondary" onClick={loadAppointments}>
+              Segar Semula Barisan
+            </Button>
+          </div>
         </div>
 
         {toastMsg && <div style={styles.toast}>{toastMsg}</div>}
@@ -114,13 +125,13 @@ export const AppointmentSum: React.FC = () => {
         {/* Quick Operational Summary */}
         <div style={styles.summaryRow}>
           <div style={styles.summaryChip}>
-            <strong>{appointments.length}</strong> Total Visits
+            <strong>{appointments.length}</strong> Jumlah Lawatan
           </div>
           <div style={{ ...styles.summaryChip, backgroundColor: '#ecfdf5', color: '#065f46', borderColor: '#a7f3d0' }}>
-            <strong>{arrivedCount}</strong> Arrived at Hospital
+            <strong>{arrivedCount}</strong> Telah Tiba di Hospital
           </div>
           <div style={{ ...styles.summaryChip, backgroundColor: '#fef3c7', color: '#92400e', borderColor: '#fde68a' }}>
-            <strong>{fastingCount}</strong> Fasting Required (Upcoming)
+            <strong>{fastingCount}</strong> Perlu Berpuasa (Akan Datang)
           </div>
         </div>
 
@@ -128,7 +139,7 @@ export const AppointmentSum: React.FC = () => {
         <div style={styles.filterBar}>
           <input
             type="text"
-            placeholder="Filter by patient name or MRN..."
+            placeholder="Tapis dengan nama pesakit atau MRN..."
             value={nameFilter}
             onChange={(e) => setNameFilter(e.target.value)}
             style={styles.filterInput}
@@ -138,24 +149,24 @@ export const AppointmentSum: React.FC = () => {
             onChange={(e) => setTypeFilter(e.target.value as 'ALL' | AppointmentType)}
             style={styles.filterSelect}
           >
-            <option value="ALL">All Visit Types</option>
-            <option value="DOCTOR_TCA">Doctor TCA</option>
-            <option value="PHARMACY_REFILL">Farmasi Refill (MyUBAT)</option>
+            <option value="ALL">Semua Jenis Lawatan</option>
+            <option value="DOCTOR_TCA">TCA Doktor</option>
+            <option value="PHARMACY_REFILL">Isi Semula Farmasi (MyUBAT)</option>
           </select>
           <select
             value={yearFilter}
             onChange={(e) => setYearFilter(e.target.value)}
             style={styles.filterSelect}
           >
-            <option value="ALL">All Years</option>
+            <option value="ALL">Semua Tahun</option>
             {uniqueYears.map((yr) => (
               <option key={yr} value={yr}>
-                Year {yr}
+                Tahun {yr}
               </option>
             ))}
           </select>
           <span style={styles.countText}>
-            Showing {filteredAppointments.length} appointment{filteredAppointments.length === 1 ? '' : 's'}
+            Menunjukkan {filteredAppointments.length} temujanji
           </span>
         </div>
 
@@ -169,7 +180,7 @@ export const AppointmentSum: React.FC = () => {
                     <span style={styles.mrnTag}>{apt.mrn}</span>
                     {apt.appointmentType && (
                       <span style={styles.typePill}>
-                        {apt.appointmentType === 'PHARMACY_REFILL' ? 'Farmasi Refill' : 'Doctor TCA'}
+                        {apt.appointmentType === 'PHARMACY_REFILL' ? 'Isi Semula Farmasi' : 'TCA Doktor'}
                       </span>
                     )}
                   </div>
@@ -180,7 +191,7 @@ export const AppointmentSum: React.FC = () => {
                       color: isDone ? '#065f46' : '#1d4ed8',
                     }}
                   >
-                    {apt.status}
+                    {STATUS_TEXT[apt.status] || apt.status}
                   </span>
                 </div>
 
@@ -189,45 +200,45 @@ export const AppointmentSum: React.FC = () => {
 
                 <div style={styles.detailsBox}>
                   <div style={styles.detailRow}>
-                    <span style={styles.detailLabel}>Scheduled:</span>
+                    <span style={styles.detailLabel}>Dijadualkan:</span>
                     <span style={styles.detailValue}>{apt.dateTime}</span>
                   </div>
                   <div style={styles.detailRow}>
-                    <span style={styles.detailLabel}>Focus:</span>
+                    <span style={styles.detailLabel}>Fokus:</span>
                     <span style={styles.detailValue}>{apt.primaryComplaint}</span>
                   </div>
                   <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '4px' }}>
                     {apt.fastingRequired && (
-                      <span style={styles.fastingBadge}>Fasting (Puasa 10 malam)</span>
+                      <span style={styles.fastingBadge}>Puasa (Puasa 10 malam)</span>
                     )}
                     {apt.arrivedAt ? (
-                      <span style={styles.arrivedBadge}>Arrived: {apt.arrivedAt}</span>
+                      <span style={styles.arrivedBadge}>Tiba: {apt.arrivedAt}</span>
                     ) : (
-                      !isDone && <span style={styles.waitingBadge}>Awaiting Arrival</span>
+                      !isDone && <span style={styles.waitingBadge}>Menunggu Ketibaan</span>
                     )}
                   </div>
                 </div>
 
                 {apt.doctorRemarks && (
                   <div style={styles.noteBox}>
-                    <strong>Doctor Remarks (HIS):</strong> {apt.doctorRemarks}
+                    <strong>Nota Doktor (HIS):</strong> {apt.doctorRemarks}
                   </div>
                 )}
 
                 <div style={styles.cardActions}>
                   {!apt.arrivedAt && !isDone && (
                     <Button variant="secondary" onClick={() => handleMarkArrived(apt)}>
-                      Mark Arrived
+                      Tanda Tiba
                     </Button>
                   )}
                   {!isDone && (
                     <Button variant="secondary" onClick={() => handleTriggerReminder(apt)}>
-                      Nudge Telegram
+                      Ingatkan Telegram
                     </Button>
                   )}
                   {!isDone && (
                     <Button variant="primary" onClick={() => handleMarkCompleted(apt)}>
-                      Mark Completed
+                      Tanda Selesai
                     </Button>
                   )}
                 </div>

@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Button from '../components/button';
 import AppHeader from '../components/AppHeader';
 import { signInWithCognito } from '../auth/authService';
 
 export const AuthPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const isExpired = searchParams.get('expired') === '1';
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -32,6 +34,11 @@ export const AuthPage: React.FC = () => {
             Sign in or create a staff account securely using AWS Cognito to access patient transcripts, Telegram monitoring, and safety metrics.
           </p>
 
+          {isExpired && !errorMsg && (
+            <div style={{ ...styles.errorBox, backgroundColor: '#fffbeb', borderColor: '#fde68a', color: '#92400e' }}>
+              Sesi AWS Cognito anda telah tamat. Sila log masuk semula.
+            </div>
+          )}
           {errorMsg && <div style={styles.errorBox}>{errorMsg}</div>}
 
           <Button

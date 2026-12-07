@@ -10,6 +10,37 @@ const cognitoAuthConfig: UserManagerSettings = {
 
 export const userManager = new UserManager(cognitoAuthConfig);
 
+// 0. Client-side JWT expiry & session helpers
+export function isTokenValid(token: string | null): boolean {
+  if (!token) return false;
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+    const payload = JSON.parse(atob(padded)) as { exp?: number };
+    if (typeof payload.exp !== "number") return false;
+    return Date.now() < payload.exp * 1000;
+  } catch {
+    return false;
+  }
+}
+
+export function hasValidSession(): boolean {
+  if (localStorage.getItem("isAuthenticated") !== "true") return false;
+  const token = localStorage.getItem("idToken") || localStorage.getItem("accessToken");
+  return isTokenValid(token);
+}
+
+export function clearLocalSession(): void {
+  localStorage.removeItem("isAuthenticated");
+  localStorage.removeItem("userEmail");
+  localStorage.removeItem("idToken");
+  localStorage.removeItem("accessToken");
+  void userManager.removeUser();
+  window.dispatchEvent(new Event("authChange"));
+}
+
 // 1. Redirect to Cognito Hosted Login
 export async function signInWithCognito() {
   await userManager.signinRedirect();
