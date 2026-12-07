@@ -27,9 +27,6 @@
 
 Because live Ministry of Health (KKM) Hospital Information Systems (HIS) operate inside restricted hospital networks, E-Ubat separates **Hospital Discharge Simulation** from the **Actual Clinical & Patient Production System**:
 
-<img width="2560" height="1428" alt="6100624530414966092" src="https://github.com/user-attachments/assets/40a79d70-40b2-487a-8da6-ebed1ac592b7" />
-<img width="2560" height="1428" alt="6100624530414966093" src="https://github.com/user-attachments/assets/66d3fb80-207b-43bb-92d6-edfd07516356" />
-
 
 ```text
 ┌─────────────────────────────────────┐        ┌──────────────────────────────────────────┐
@@ -42,5 +39,14 @@ Because live Ministry of Health (KKM) Hospital Information Systems (HIS) operate
 │  • Dispatches via Authenticated     │        │  • YTL ILMU Vision v1.3 & Mini v3.3      │
 │    Webhook / API Key                │        │  • Caregiver Dashboard + Telegram Bot    │
 └─────────────────────────────────────┘        └──────────────────────────────────────────┘
+
+
+---
+
+## Visualization on Backend Architecture
+
+<img width="1200" height="1200" alt="6100624530414966092" src="https://github.com/user-attachments/assets/40a79d70-40b2-487a-8da6-ebed1ac592b7" />
+</ br>
+<img width="1200" height="1200" alt="6100624530414966093" src="https://github.com/user-attachments/assets/66d3fb80-207b-43bb-92d6-edfd07516356" />
 
 
