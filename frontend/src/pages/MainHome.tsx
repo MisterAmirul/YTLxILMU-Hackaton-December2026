@@ -13,40 +13,53 @@ export const MainHome: React.FC = () => {
 
       {/* ─── 2. HERO / VALUE PROPOSITION SECTION ─── */}
       <section style={styles.heroSection}>
-        <div style={styles.heroPill}>
-          <span style={styles.heroPillDot} />
-          <span>Telemetri Klinikal Generasi Baharu</span>
-        </div>
+        <div style={styles.heroFrame}>
+          {/* Left Side: Official E-Ubat Thumbnail */}
+          <div style={styles.heroVisualCol}>
+            <img
+              src="/eubat-logo.jpg"
+              alt="E-Ubat Official Logo"
+              style={styles.heroLogoImg}
+            />
+          </div>
 
-        <h1 style={styles.heroTitle}>
-          Penjagaan Pesakit Berterusan & <br />
-          <span style={styles.heroTitleGradient}>Kecerdasan Keselamatan Ubat</span>
-        </h1>
+          {/* Right Side: Hero Copy & CTA */}
+          <div style={styles.heroTextCol}>
+            <div style={styles.heroPill}>
+              <span style={styles.heroPillDot} />
+              <span>Telemetri Klinikal Generasi Baharu</span>
+            </div>
 
-        <p style={styles.heroSubtitle}>
-          Hilangkan titik buta selepas discaj. E-Ubat menghubungkan hospital dengan pesakit melalui semakan Telegram autonomi, pengesanan awal reaksi ubat yang tidak diingini, dan aliran kerja klinikal yang bersambung.
-        </p>
+            <h1 style={styles.heroTitle}>
+              Penjagaan Pesakit Berterusan & <br />
+              <span style={styles.heroTitleGradient}>Kecerdasan Keselamatan Ubat</span>
+            </h1>
 
-        {/* Hero CTA buttons (both route unauthenticated visitors to /auth) */}
-        <div style={styles.heroButtonGroup}>
+            <p style={styles.heroSubtitle}>
+              Hilangkan titik buta selepas discaj. E-Ubat menghubungkan hospital dengan pesakit melalui semakan Telegram autonomi, pengesanan awal reaksi ubat yang tidak diingini, dan aliran kerja klinikal yang bersambung.
+            </p>
 
-          <Link to="/auth" style={{ textDecoration: 'none' }}>
-            <Button
-              variant="primary"
-              style={{
-                padding: '13px 30px',
-                fontSize: '1rem',
-                fontWeight: 700,
-                background: 'linear-gradient(135deg, #0f766e 0%, #0d9488 100%)',
-                color: '#ffffff',
-                border: 'none',
-                borderRadius: '10px',
-                boxShadow: '0 8px 20px -4px rgba(15, 118, 110, 0.45)',
-              }}
-            >
-              Daftar Masuk &rarr;
-            </Button>
-          </Link> 
+            {/* Hero CTA button (routes unauthenticated visitors to /auth) */}
+            <div style={styles.heroButtonGroup}>
+              <Link to="/auth" style={{ textDecoration: 'none' }}>
+                <Button
+                  variant="primary"
+                  style={{
+                    padding: '13px 30px',
+                    fontSize: '1rem',
+                    fontWeight: 700,
+                    background: 'linear-gradient(135deg, #0f766e 0%, #0d9488 100%)',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '10px',
+                    boxShadow: '0 8px 20px -4px rgba(15, 118, 110, 0.45)',
+                  }}
+                >
+                  Daftar Masuk &rarr;
+                </Button>
+              </Link>
+            </div>
+          </div>
         </div>
 
         {/* Live System Metrics Bar */}
@@ -55,7 +68,6 @@ export const MainHome: React.FC = () => {
             <span style={styles.statNumber}>24/7</span>
             <span style={styles.statLabel}>Pengawal Agentic AI</span>
           </div>
-          <div style={styles.statDivider} />
           <div style={styles.statDivider} />
           <div style={styles.statItem}>
             <span style={styles.statNumber}>1-Scan</span>
@@ -260,23 +272,54 @@ const styles: Record<string, React.CSSProperties> = {
     marginLeft: '8px',
   },
   heroSection: {
-    maxWidth: '960px',
+    maxWidth: '1120px',
     margin: '0 auto',
-    textAlign: 'center',
-    padding: '80px 24px 60px',
+    padding: '48px 24px 56px',
+  },
+  heroFrame: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+    gap: '40px',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    border: '1px solid #e2e8f0',
+    borderRadius: '24px',
+    padding: '40px',
+    boxShadow: '0 20px 50px -15px rgba(15, 23, 42, 0.08)',
+    marginBottom: '36px',
+  },
+  heroVisualCol: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    background: 'linear-gradient(135deg, #f0fdfa 0%, #f8fafc 100%)',
+    border: '1px solid #ccfbf1',
+    borderRadius: '20px',
+    padding: '32px',
+  },
+  heroLogoImg: {
+    width: '100%',
+    maxWidth: '280px',
+    height: 'auto',
+    borderRadius: '16px',
+    boxShadow: '0 10px 25px -5px rgba(15, 118, 110, 0.12)',
+    objectFit: 'contain',
+  },
+  heroTextCol: {
+    textAlign: 'left',
   },
   heroPill: {
     display: 'inline-flex',
     alignItems: 'center',
     gap: '8px',
-    backgroundColor: '#ffffff',
+    backgroundColor: '#f8fafc',
     border: '1px solid #e2e8f0',
     padding: '6px 14px',
     borderRadius: '30px',
     fontSize: '0.82rem',
     fontWeight: '600',
     color: '#475569',
-    marginBottom: '28px',
+    marginBottom: '20px',
     boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04)',
   },
   heroPillDot: {
@@ -287,12 +330,12 @@ const styles: Record<string, React.CSSProperties> = {
   },
   heroTitle: {
     fontFamily: '"Plus Jakarta Sans", sans-serif',
-    fontSize: '3.4rem',
+    fontSize: '2.55rem',
     fontWeight: '800',
-    lineHeight: 1.15,
+    lineHeight: 1.18,
     letterSpacing: '-0.03em',
     color: '#0f172a',
-    marginBottom: '24px',
+    margin: '0 0 18px',
   },
   heroTitleGradient: {
     background: 'linear-gradient(135deg, #0f766e 0%, #0284c7 100%)',
@@ -300,19 +343,17 @@ const styles: Record<string, React.CSSProperties> = {
     WebkitTextFillColor: 'transparent',
   },
   heroSubtitle: {
-    fontSize: '1.15rem',
+    fontSize: '1.05rem',
     color: '#475569',
     lineHeight: 1.65,
-    maxWidth: '720px',
-    margin: '0 auto 40px',
+    margin: '0 0 28px',
   },
   heroButtonGroup: {
     display: 'flex',
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     gap: '14px',
     flexWrap: 'wrap',
-    marginBottom: '60px',
   },
   statsContainer: {
     display: 'flex',
