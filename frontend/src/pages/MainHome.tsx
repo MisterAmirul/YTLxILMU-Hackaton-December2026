@@ -176,40 +176,7 @@ export const MainHome: React.FC = () => {
         </div>
       </section>
 
-      {/* ─── 5. TEAM X314 BANNER (2-COLUMN) ─── */}
-      <section style={styles.sponsorSection}>
-        <div style={styles.sponsorCard}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flex: 1, flexWrap: 'wrap' }}>
-            <img
-              src="/eubat-logo.jpg"
-              alt="E-Ubat Team x314"
-              style={{
-                width: '76px',
-                height: '76px',
-                borderRadius: '14px',
-                objectFit: 'cover',
-                border: '1px solid #e2e8f0',
-                backgroundColor: '#ffffff',
-                flexShrink: 0,
-              }}
-            />
-            <div style={styles.sponsorContent}>
-              <div style={styles.sponsorBadge}>YTL AI LABS — ILMUCODE: JOM BINA HACKATHON 2026</div>
-              <h3 style={styles.sponsorTitle}>E-Ubat oleh Team x314</h3>
-              <p style={styles.sponsorText}>
-                Dibangunkan oleh Team x314 (Muhamad Amirul Hezzat & Nor Farzana Aqilah · UniKL MIIT) menggunakan YTL ILMU Sovereign AI untuk keselamatan ubat pesakit selepas discaj.
-              </p>
-            </div>
-          </div>
-          <div style={styles.sponsorAction}>
-            <Link to="/auth" style={{ textDecoration: 'none' }}>
-              <Button variant="dark">Buka Portal Staf &rarr;</Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── 6. FOOTER ─── */}
+      {/* ─── 5. FOOTER ─── */}
       <footer style={styles.footer}>
         <div style={styles.footerInner}>
           <div>
