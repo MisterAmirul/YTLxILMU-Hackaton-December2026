@@ -19,7 +19,7 @@
 ## Problem Statement & Solution
 
 * **The Problem:** Elderly patients discharged from Malaysian public hospitals frequently struggle with tiny-print discharge slips, English medical abbreviations (`OD`, `BD`, `TDS`, `TCA`), and multi-drug schedules—leading to missed doses, accidental double-dosing, missed specialist follow-ups, and unmonitored side effects.
-* **The Solution:** E-Ubat ingests digital hospital discharge PDFs, uses **YTL ILMU Vision** to extract structured medication and appointment schedules, and automatically dispatches interactive Bahasa Melayu reminders via **Telegram**—requiring zero new app installations for elderly patients while giving nurses and caregivers live adherence visibility.
+* **The Solution:** E-Ubat ingests digital hospital discharge PDFs, uses **YTL ILMU Vision** to extract structured medication and appointment schedules, and generates a **unique patient-bound Telegram QR code** inside the Main E-Ubat Portal. At discharge, the nurse or caregiver simply lets the patient (or caregiver) scan that QR code to bind their Telegram account—unlocking automated Bahasa Melayu pill/`TCA` reminders and real-time AI triage with zero new app installations.
 
 ---
 
@@ -36,7 +36,7 @@ Because live Ministry of Health (KKM) Hospital Information Systems (HIS) operate
 │  • Generates / Uploads Discharge    │ ─────▶ │  • Express API + Private S3 PDF Vault    │
 │    PDF (Diagnosis, Meds, TCA Date)  │  /api  │  • Hermes Python OCR + APScheduler Cron  │
 │  • Dispatches via Authenticated     │        │  • YTL ILMU Vision v1.3 & Mini v3.3      │
-│    Webhook / API Key                │        │  • Caregiver Dashboard + Telegram Bot    │
+│    Webhook / API Key                │        │  • Main Portal Unique MRN QR + Telegram  │
 └─────────────────────────────────────┘        └──────────────────────────────────────────┘
 ```
 
@@ -45,20 +45,21 @@ Because live Ministry of Health (KKM) Hospital Information Systems (HIS) operate
 ## Visualization on Backend Architecture
 
 ### Cloud Infrastructure & AWS Topology
-<img width="100%" alt="E-Ubat Cloud System Architecture" src="https://github.com/user-attachments/assets/40a79d70-40b2-487a-8da6-ebed1ac592b7" />
+<img width="680" alt="E-Ubat Cloud System Architecture" src="https://github.com/user-attachments/assets/40a79d70-40b2-487a-8da6-ebed1ac592b7" />
 
 ### Runtime Data & AI Pipeline
-<img width="100%" alt="E-Ubat Runtime Architecture and AI Pipeline" src="https://github.com/user-attachments/assets/66d3fb80-207b-43bb-92d6-edfd07516356" />
+<img width="680" alt="E-Ubat Runtime Architecture and AI Pipeline" src="https://github.com/user-attachments/assets/66d3fb80-207b-43bb-92d6-edfd07516356" />
 
 ---
 
 ## How Data Flows From Simulator to Live System
 
-1. **Simulated Hospital Discharge (https://hospital-simulator-one.vercel.app/):** A clinician or operator uses the Hospital HIS Simulator portal to issue a paperless discharge summary PDF (or structured payload) containing patient name, diagnosis, dosage frequencies (`OD`/`BD`/`TDS`), meal timing (*sebelum/selepas makan*), and follow-up `TCA` clinic dates.
+1. **Simulated Hospital Discharge (https://hospital-simulator-one.vercel.app/):** A clinician or operator uses the Hospital HIS Simulator portal to issue a paperless discharge summary PDF (or structured payload) containing patient name, MRN, diagnosis, dosage frequencies (`OD`/`BD`/`TDS`), meal timing (*sebelum/selepas makan*), and follow-up `TCA` clinic dates.
 2. **HTTPS Rewrite Proxy (`Vercel` → `AWS EC2`):** Both Vercel frontends route `/api/*` requests through a server-side Vercel rewrite proxy to our static AWS EC2 Elastic IP in Kuala Lumpur (`ap-southeast-5`), preventing Mixed Content and CORS issues without exposing internal container ports.
 3. **Asynchronous Ingestion (`Container 1: backend`):** The Node.js/Express API verifies authentication (**AWS Cognito JWT** / `HIS_WEBHOOK_API_KEY`), stores the raw PDF securely in a private **Amazon S3** bucket (`x314-eubat-realsystem`), creates a `PENDING` job record in **AWS RDS PostgreSQL** (`medireminder`), and triggers the AI worker asynchronously (`202 Accepted`) to avoid serverless proxy timeouts.
-4. **Sovereign Multimodal Extraction (`Container 2: hermes` + `YTL ILMU Vision`):** Our Python FastAPI service (`hermes`) pulls the PDF and sends it to **`ilmu-vision-v1.3`**, extracting structured JSON for medications, frequencies, and `TCA` appointments into PostgreSQL, then generates a unique Telegram onboarding deep-link / QR code for the patient or caregiver.
-5. **Automated Cron Reminders & Clinical Triage (`APScheduler` + `YTL ILMU Mini`):** `hermes` runs background cron jobs via `APScheduler` to send scheduled Bahasa Melayu reminders with one-tap inline buttons (*Sudah Makan* / *Tangguh*). Any free-text reply or side-effect report from the patient is triaged in real time by **`ilmu-mini-v3.3`** and logged to the Caregiver & Nurse Portal (https://yt-lx-ilmu-hackaton-december2026.vercel.app/).
+4. **Sovereign Multimodal Extraction (`Container 2: hermes` + `YTL ILMU Vision`):** Our Python FastAPI service (`hermes`) pulls the PDF and sends it to **`ilmu-vision-v1.3`**, extracting structured JSON for medications, frequencies, pharmacy refill dates, and `TCA` doctor appointments into PostgreSQL.
+5. **Unique Patient QR Code Pairing by Nurse or Caregiver (https://yt-lx-ilmu-hackaton-december2026.vercel.app/):** Once extracted, the patient's clinical transcript modal on the **Main E-Ubat Portal** (`Rekod Klinikal & Transkrip Pesakit`) displays a unique **Bot Hermes + ILMU Unik QR code** and deep-link (`https://t.me/eubat_bot?start=<MRN>`) tied specifically to that patient's MRN and records. During discharge counselling, the nurse or caregiver has the patient (or caregiver) scan this QR code with Telegram to bind their chat ID to that exact patient profile.
+6. **Automated Cron Reminders & Clinical Triage (`APScheduler` + `YTL ILMU Mini`):** Once paired (*Bot Dipasangkan & Aktif*), `hermes` runs background cron jobs via `APScheduler` to send scheduled Bahasa Melayu reminders with one-tap inline buttons (*Sudah Makan* / *Tangguh*). Any free-text reply or side-effect report from the patient is triaged in real time by **`ilmu-mini-v3.3`** and logged back to the Caregiver & Nurse Portal.
 
 ---
 
@@ -69,21 +70,21 @@ Because live Ministry of Health (KKM) Hospital Information Systems (HIS) operate
 | **Multimodal OCR AI** | **YTL ILMU (`ilmu-vision-v1.3`)** | Parses KKM hospital discharge PDFs/slips into structured diagnosis, dosage (`OD`/`BD`/`TDS`), and `TCA` appointment JSON. |
 | **Conversational & Triage AI** | **YTL ILMU (`ilmu-mini-v3.3`)** | Powers natural Bahasa Melayu Telegram bot interactions, medication Q&A, and real-time side-effect triage alerts. |
 | **Agentic Development** | **ILMUcode (`ilmu-glm-5.3-flash` / `ilmu-glm-5.3`)** | Used throughout Build Week (1–8 Dec 2026) for code generation, API integration, and debugging. |
-| **Frontend Hosting** | **Vercel** (`frontend/` & `web-his/`) | Hosts the Caregiver/Nurse Portal and Hospital HIS Simulator over HTTPS with `/api/*` serverless rewrites. |
-| **Authentication** | **AWS Cognito** | Manages user sign-in/sign-up and issues JWTs validated by the Express backend. |
+| **Frontend Hosting** | **Vercel** (`frontend/` & `web-his/`) | Hosts the Main Caregiver/Nurse Portal (with unique MRN QR pairing) and Hospital HIS Simulator over HTTPS. |
+| **Authentication** | **AWS Cognito** | Manages nurse/caregiver sign-in/sign-up and issues JWTs validated by the Express backend. |
 | **Compute & Orchestration** | **AWS EC2 (`t3.small`, `ap-southeast-5`)** | Runs Docker Compose orchestrating Container 1 (`backend` `:3000`) and Container 2 (`hermes` `:8000` internal). |
 | **Database & File Storage** | **AWS RDS PostgreSQL** & **Amazon S3** | Stores relational patient/prescription schedules (`medireminder`) and private discharge PDFs (`x314-eubat-realsystem`) in Malaysia. |
-| **Patient Interface** | **Telegram Bot API** | Delivers zero-friction scheduled pill & `TCA` reminders with interactive inline confirmation buttons. |
+| **Patient Interface** | **Telegram Bot API** | Binds patients via unique MRN QR deep-links (`?start=<MRN>`) and delivers scheduled pill & `TCA` reminders. |
 
 ---
 
 ## Repository Structure
 
 ```text
-YTLxILMU-hackaton2026/
+YTLxILMU-Hackaton-December2026/
 ├── backend/              # Container 1: Node.js + Express REST API, Cognito JWT middleware, S3 & RDS integration
 ├── hermes/               # Container 2: Python FastAPI, YTL ILMU Vision/Mini client, APScheduler cron & Telegram Bot
-├── frontend/             # Actual System UI: React + Vite Caregiver & Nurse Adherence Dashboard (Vercel)
+├── frontend/             # Actual System UI: React + Vite Caregiver & Nurse Dashboard + Unique MRN QR Onboarding (Vercel)
 ├── web-his/              # Fake Simulator UI: React + Vite Hospital Cyberjaya Discharge Simulator (Vercel)
 ├── nginx/                # Reverse proxy configuration for production routing
 ├── docker-compose.yml    # Multi-container orchestration for EC2 deployment
@@ -151,4 +152,3 @@ In accordance with the **ILMUcode: Jom Bina Hackathon Terms and Conditions**:
    * **Open-Source Frameworks & Libraries:** React, Vite, Tailwind CSS, Node.js, Express, FastAPI, APScheduler, SQLAlchemy / Psycopg, Docker
    * **Development Tools:** Visual Studio Code, Continue extension, and Google Antigravity (secondary IDE assistance)
    * **Domain Reference:** Public Ministry of Health Malaysia (KKM) / NPRA standard medication dosage notation conventions (`OD`, `BD`, `TDS`, `TCA`)
-
