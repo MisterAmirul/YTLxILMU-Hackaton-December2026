@@ -1,7 +1,40 @@
-# Universiti Kuala Lumpur Malaysian Institute of Information Technology
-## Knowledge of Artificial Intelligence, Learning and Automation
+# E-Ubat (Team x314) — Paperless Hospital Discharge & AI Medication Companion
 
-### Contributor:
-Muhamad Amirul Hezzat Bin Wan Ahmad (52101324057)
-<br>
-Nor Farzana Aqilah Binti Mohamad Yusri (52101324388)
+> **Built for the YTL AI Labs — ILMUcode: Jom Bina Hackathon (1–8 December 2026)**  
+> **Malaysian Data Residency (`ap-southeast-5` + YTL ILMU Sovereign AI)**
+
+**E-Ubat** bridges the post-discharge care gap for elderly patients and caregivers in Malaysia. It converts complex hospital discharge summaries (*Ringkasan Discaj* — containing diagnosis, `OD`/`BD`/`TDS` prescriptions, and `TCA` follow-up appointments) into automated, one-tap **Bahasa Melayu Telegram reminders** and **real-time AI symptom triage** powered by **YTL ILMU**.
+
+---
+
+## Live Links & Hackathon Submission Artifacts
+
+* **Live Caregiver & Nurse Portal (`frontend/`):** `[Insert Vercel URL — e.g., https://e-ubat.vercel.app]`
+* **Live Hospital HIS Simulator (`web-his/`):** `[Insert Vercel URL — e.g., https://e-ubat-his.vercel.app]`
+* **Demo Video (Max 2 Minutes):** `[Insert YouTube / Loom / Google Drive Link]`
+* **GitHub Repository:** `https://github.com/MisterAmirul/YTLxILMU-hackaton2026`
+
+---
+
+## Problem Statement & Solution
+
+* **The Problem:** Elderly patients discharged from Malaysian public hospitals frequently struggle with tiny-print discharge slips, English medical abbreviations (`OD`, `BD`, `TDS`, `TCA`), and multi-drug schedules—leading to missed doses, accidental double-dosing, missed specialist follow-ups, and unmonitored side effects.
+* **The Solution:** E-Ubat ingests digital hospital discharge PDFs, uses **YTL ILMU Vision** to extract structured medication and appointment schedules, and automatically dispatches interactive Bahasa Melayu reminders via **Telegram**—requiring zero new app installations for elderly patients while giving nurses and caregivers live adherence visibility.
+
+---
+
+## End-to-End Architecture: Simulator System → Production System
+
+Because live Ministry of Health (KKM) Hospital Information Systems (HIS) operate inside restricted hospital networks, E-Ubat separates **Hospital Discharge Simulation** from the **Actual Clinical & Patient Production System**:
+
+```text
+┌─────────────────────────────────────┐        ┌──────────────────────────────────────────┐
+│   1. HOSPITAL HIS SIMULATOR         │        │   2. ACTUAL PRODUCTION SYSTEM            │
+│   (web-his/ on Vercel HTTPS)        │        │   (frontend/ + EC2 + RDS + S3 + Telegram) │
+│                                     │        │                                          │
+│  • Simulates KKM Hospital Discharge │  POST  │  • AWS Cognito JWT Auth                  │
+│  • Generates / Uploads Discharge    │ ─────▶ │  • Express API + Private S3 PDF Vault    │
+│    PDF (Diagnosis, Meds, TCA Date)  │  /api  │  • Hermes Python OCR + APScheduler Cron  │
+│  • Dispatches via Authenticated     │        │  • YTL ILMU Vision v1.3 & Mini v3.3      │
+│    Webhook / API Key                │        │  • Caregiver Dashboard + Telegram Bot    │
+└─────────────────────────────────────┘        └──────────────────────────────────────────┘
