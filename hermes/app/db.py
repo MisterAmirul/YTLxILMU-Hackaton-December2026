@@ -280,3 +280,38 @@ def get_appointment_with_patient(appointment_id: str) -> Optional[dict[str, Any]
         )
         row = cur.fetchone()
         return dict(row) if row else None
+
+
+def get_due_appointment_reminders_24h() -> list[dict[str, Any]]:
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT a.id, a.patient_id, a.appointment_type, a.department,
+                   TO_CHAR(a.scheduled_at AT TIME ZONE 'Asia/Kuala_Lumpur', 'DD/MM/YYYY HH24:MI') AS scheduled_str,
+                   a.fasting_required, a.doctor_remarks,
+                   p.full_name, p.mrn, p.telegram_chat_id
+            FROM appointments a
+            JOIN patients p ON p.id = a.patient_id
+            WHERE a.reminded_at IS NULL
+              AND a.arrived_at IS NULL
+              AND a.status IN ('Pending', 'Confirmed')
+              AND p.telegram_bot_connected = TRUE
+              AND p.telegram_chat_id IS NOT NULL
+              AND a.scheduled_at > NOW()
+              AND a.scheduled_at <= NOW() + INTERVAL '24 hours'
+            """
+        )
+        return [dict(r) for r in cur.fetchall()]
+
+
+def mark_appointment_reminded(appointment_id: str) -> None:
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            UPDATE appointments
+            SET reminded_at = NOW(), updated_at = NOW()
+            WHERE id = %s
+            """,
+            (appointment_id,),
+        )
+        conn.commit()

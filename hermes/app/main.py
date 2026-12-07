@@ -9,8 +9,10 @@ from app.config import PORT
 from app.db import (
     get_appointment_with_patient,
     get_demo_medication_reminders,
+    get_due_appointment_reminders_24h,
     get_due_medication_reminders,
     log_interaction,
+    mark_appointment_reminded,
 )
 from app.ilmu_client import extract_discharge_from_pdf
 from app.telegram_bot import (
@@ -66,9 +68,38 @@ async def send_due_reminders() -> None:
             print(f"Failed to send reminder to {first.get('mrn')}: {exc}")
 
 
+async def _send_appointment_telegram(apt: dict) -> None:
+    if not telegram_app:
+        return
+    fasting_line = "\nNota: Sila berpuasa mulai 10 malam sebelum hadir." if apt.get("fasting_required") else ""
+    remarks_line = f"\nCatatan Doktor: {apt['doctor_remarks']}" if apt.get("doctor_remarks") else ""
+
+    await telegram_app.bot.send_message(
+        chat_id=apt["telegram_chat_id"],
+        text=(
+            f"Peringatan Temujanji E-Ubat\n\n"
+            f"Hai {apt['full_name']}, anda mempunyai temujanji di {apt['department']} pada {apt['scheduled_str']}."
+            f"{fasting_line}{remarks_line}"
+        ),
+        reply_markup=appointment_keyboard(str(apt["id"])),
+    )
+
+
+async def send_due_appointment_reminders() -> None:
+    if not telegram_app:
+        return
+    for apt in get_due_appointment_reminders_24h():
+        try:
+            await _send_appointment_telegram(apt)
+            mark_appointment_reminded(str(apt["id"]))
+        except Exception as exc:
+            print(f"Failed to send 24h appointment reminder for {apt.get('id')}: {exc}")
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     scheduler.add_job(send_due_reminders, "cron", second=0)
+    scheduler.add_job(send_due_appointment_reminders, "cron", second=15)
     scheduler.start()
 
     if telegram_app:
@@ -132,18 +163,8 @@ async def remind_appointment(req: RemindAppointmentRequest):
     if not apt or not apt.get("telegram_chat_id"):
         raise HTTPException(status_code=404, detail="Patient not paired on Telegram")
 
-    fasting_line = "\nNota: Sila berpuasa mulai 10 malam sebelum hadir." if apt.get("fasting_required") else ""
-    remarks_line = f"\nCatatan Doktor: {apt['doctor_remarks']}" if apt.get("doctor_remarks") else ""
-
-    await telegram_app.bot.send_message(
-        chat_id=apt["telegram_chat_id"],
-        text=(
-            f"Peringatan Temujanji E-Ubat\n\n"
-            f"Hai {apt['full_name']}, anda mempunyai temujanji di {apt['department']} pada {apt['scheduled_str']}."
-            f"{fasting_line}{remarks_line}"
-        ),
-        reply_markup=appointment_keyboard(str(apt["id"])),
-    )
+    await _send_appointment_telegram(apt)
+    mark_appointment_reminded(str(apt["id"]))
     return {"status": "sent"}
 
 
