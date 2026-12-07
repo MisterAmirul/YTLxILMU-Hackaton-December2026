@@ -1,7 +1,8 @@
 # E-Ubat
 ### Paperless Hospital Discharge & AI Medication Companion
 
-<img width="220" alt="E-Ubat Logo" src="https://github.com/user-attachments/assets/9aec77ea-c920-4f27-bbd6-eeab1175fa59" />
+<img width="1920" height="1080" alt="e-ubat-banner-16x9" src="https://github.com/user-attachments/assets/2112a114-eaa2-47b0-9afc-3b95da6aefc0" />
+
 
 <br />
 
