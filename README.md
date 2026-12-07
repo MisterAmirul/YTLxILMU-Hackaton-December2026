@@ -1,6 +1,7 @@
 # E-Ubat (Team x314) — Paperless Hospital Discharge & AI Medication Companion
 
-<img width="680" alt="e-ubat-thumbnail" src="https://github.com/user-attachments/assets/9aec77ea-c920-4f27-bbd6-eeab1175fa59" />
+<img width="220" alt="E-Ubat Logo" src="https://github.com/user-attachments/assets/9aec77ea-c920-4f27-bbd6-eeab1175fa59" />
+
 
 <br />
 
