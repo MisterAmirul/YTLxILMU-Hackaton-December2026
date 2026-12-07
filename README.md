@@ -96,7 +96,7 @@ Because live Ministry of Health (KKM) Hospital Information Systems (HIS) operate
 | :--- | :--- | :--- |
 | **Multimodal OCR AI** | **YTL ILMU (`ilmu-vision-v1.3`)** | Parses KKM hospital discharge PDFs/slips into structured diagnosis, dosage (`OD`/`BD`/`TDS`), and `TCA` appointment JSON. |
 | **Conversational & Triage AI** | **YTL ILMU (`ilmu-mini-v3.3`)** | Powers fast Bahasa Melayu Telegram bot consultations, medication Q&A, and real-time side-effect / emergency triage alerts. |
-| **Agentic Development** | **ILMUcode** | Used throughout Build Week (1–8 Dec 2026) for code generation, API integration, and debugging. |
+| **Agentic Development** | **ILMUcode (`ilmu-v3.1`) & Google Antigravity (Gemini)** | Used during Build Week (1–8 Dec 2026) for code generation, debugging, and API integration. |
 | **Frontend Hosting** | **Vercel** (`frontend/` + external Simulator) | Hosts the Main Caregiver/Nurse Portal over HTTPS and proxies `/api/*` to EC2. |
 | **Authentication** | **AWS Cognito** | Manages nurse/caregiver sign-in and issues JWTs validated by the Express backend (`requireCognitoAuth`). |
 | **Compute & Orchestration** | **AWS EC2 (`ap-southeast-5`)** | Runs Docker Compose orchestrating Container 1 (`ilmu-backend` `:3000`) and Container 2 (`ilmu-hermes` `:8000` internal). |
@@ -170,12 +170,15 @@ cd frontend && npm install && npm run dev
 ## Hackathon Compliance, Real User Privacy & Attributions
 
 In accordance with the **ILMUcode: Jom Bina Hackathon Terms and Conditions**:
-1. **Build Week Provenance (Sections 8.2 & 8.3):** All application code in this repository was engineered during the official Build Week (**1–8 December 2026**) using **ILMUcode** with intact Git commit history.
-2. **Real User Validation & Malaysian PDPA 2010 Compliance (Sections 8.1, 16 & 19):**
-   * Informed consent was obtained from our Real User prior to testing and recording proof-of-use artifacts.
-   * All hospital discharge PDFs, patient names, NRIC numbers, and clinical records displayed in this repository, live demo, and simulator are **100% synthetic and anonymized**—no real personal health information (PHI) or sensitive personal data is stored or exposed publicly.
+1. **Build Week Provenance & External Tools Disclaimer (Sections 8.2 & 8.3):**
+   * All application code in this repository was engineered during the official Build Week (**1–8 December 2026**) with intact Git commit history.
+   * **Development AI Disclosure:** Development was primarily powered by **YTL ILMU (`ILMUcode` / `ilmu-v3.1`)**, with secondary IDE/agentic coding assistance from **Google Antigravity (Gemini)**, **Visual Studio Code**, and the **Continue** extension. All external open-source libraries and public reference conventions are credited below.
+2. **Real User Validation, Clinical Consent & Malaysian PDPA 2010 Compliance (Sections 8.1, 16 & 19):**
+   * **Informed Consent (Hospital Cyberjaya Clinicians):** Explicit prior agreement and informed consent were obtained from the participating **Medical Officer (Doctor)** and **Medical Assistant (MA)** from **Hospital Cyberjaya** before conducting system validation and recording proof-of-use demonstration videos.
+   * **100% Synthetic Patient Data:** All hospital discharge PDFs, patient names, NRIC numbers, and clinical records displayed in this repository, live demo, and simulator are **100% synthetic and anonymized**—no real personal health information (PHI) or live Hospital Cyberjaya HIS credentials/data are stored or exposed.
 3. **Credits & Third-Party Components (Section 9.4):**
-   * **AI Platform & Models:** YTL AI Labs (`ILMUcode`, `ilmu-vision-v1.3`, `ilmu-mini-v3.3`)
+   * **AI Platform & Runtime Models:** YTL AI Labs (`ILMUcode`, `ilmu-v3.1`, `ilmu-vision-v1.3`, `ilmu-mini-v3.3`)
+   * **Development Tools (External Assistance):** Google Antigravity (Gemini), Visual Studio Code, Continue extension
    * **Cloud & Hosting:** Amazon Web Services (EC2, RDS PostgreSQL, S3, Cognito) & Vercel
    * **Messaging:** Telegram Bot API (`python-telegram-bot`)
    * **Open-Source Frameworks & Libraries:** React, Vite, Node.js, Express, `pg`, FastAPI, PyMuPDF, APScheduler, `psycopg`, Docker
