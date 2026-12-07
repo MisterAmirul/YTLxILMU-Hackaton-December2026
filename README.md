@@ -36,7 +36,7 @@ E-Ubat is designed so elderly patients **never need to install a new app or lear
    A clinician triggers or uploads a patient's paperless *Ringkasan Discaj* PDF in the Hospital Simulator (`https://hospital-simulator-one.vercel.app/`).
 2. **AI Extraction & Clinical Review (Main Portal):**  
    E-Ubat automatically reads the PDF and organizes the patient's diagnosis, medicines (`OD`/`BD`/`TDS`, meal instructions, 24-hour schedule times), and `TCA` / pharmacy refill dates across 4 authenticated portal views:
-   * **Dashboard (`/dashboard`):** Overall adherence metrics, active alerts, and clinical summary.
+   * **Metrik (`/dashboard`):** Overall adherence metrics, active alerts, and clinical summary.
    * **Pesakit (`/patients`):** Read-only patient registry, multi-year clinical transcript, and unique **MRN Telegram QR code** modal.
    * **Pemantauan (`/monitoring`):** Per-patient adherence progress, grouped & filterable Telegram chat/triage logs, and individual **`Hantar Peringatan (Demo)`** triggers.
    * **Temujanji (`/appointments`):** `PHARMACY_REFILL` (MyUBAT) and `DOCTOR_TCA` schedule tracking, fasting alerts, arrival status, and one-click Telegram appointment reminders.
