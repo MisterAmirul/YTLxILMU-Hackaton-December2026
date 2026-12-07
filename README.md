@@ -1,5 +1,10 @@
 # E-Ubat (Team x314) — Paperless Hospital Discharge & AI Medication Companion
 
+<img width="680" alt="e-ubat-thumbnail" src="https://github.com/user-attachments/assets/9aec77ea-c920-4f27-bbd6-eeab1175fa59" />
+
+<br />
+
+
 > **Built for the YTL AI Labs — ILMUcode: Jom Bina Hackathon (1–8 December 2026)**  
 > **Malaysian Data Residency (`ap-southeast-5` + YTL ILMU Sovereign AI)**  
 > **Universiti Kuala Lumpur Malaysian Institute of Information Technology (UniKL MIIT)** — *Knowledge of Artificial Intelligence, Learning and Automation*
