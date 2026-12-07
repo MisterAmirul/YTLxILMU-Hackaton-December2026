@@ -1,13 +1,16 @@
-<p align="center">
-  <img src="frontend/public/eubat-logo.jpg" alt="E-Ubat Official Logo" width="180" />
-</p>
+# E-Ubat
+### Paperless Hospital Discharge & AI Medication Companion
 
-# E-Ubat (Team x314) — Paperless Hospital Discharge & AI Medication Companion
+<img width="220" alt="E-Ubat Logo" src="https://github.com/user-attachments/assets/9aec77ea-c920-4f27-bbd6-eeab1175fa59" />
 
-> **Built for the YTL AI Labs — ILMUcode: Jom Bina Hackathon (1–8 December 2026)**  
-> **Malaysian Data Residency (`ap-southeast-5` + YTL ILMU Sovereign AI)**  
-> **Universiti Kuala Lumpur Malaysian Institute of Information Technology (UniKL MIIT)** — *Knowledge of Artificial Intelligence, Learning and Automation*
+<br />
 
+> **Developed by Team x314** — **KAiLA Lab**, Universiti Kuala Lumpur Malaysian Institute of Information Technology (**UniKL MIIT**)  
+> *Knowledge of Artificial Intelligence, Learning and Automation*  
+> **Hackathon:** YTL AI Labs — ILMUcode: Jom Bina Hackathon (1–8 December 2026)  
+> **Infrastructure:** Malaysian Data Residency (`ap-southeast-5` + YTL ILMU Sovereign AI)
+
+---
 **E-Ubat** bridges the post-discharge care gap for elderly patients and caregivers in Malaysia. It converts complex hospital discharge summaries (*Ringkasan Discaj* — containing diagnosis, `OD`/`BD`/`TDS` prescriptions, and `TCA` follow-up appointments) into automated, one-tap **Bahasa Melayu Telegram reminders** and **real-time AI symptom triage** powered by **YTL ILMU**.
 
 ### Contributors
@@ -40,7 +43,7 @@ E-Ubat is designed so elderly patients **never need to install a new app or lear
    A clinician triggers or uploads a patient's paperless *Ringkasan Discaj* PDF in the Hospital Simulator (`https://hospital-simulator-one.vercel.app/`).
 2. **AI Extraction & Clinical Review (Main Portal):**  
    E-Ubat automatically reads the PDF and organizes the patient's diagnosis, medicines (`OD`/`BD`/`TDS`, meal instructions, 24-hour schedule times), and `TCA` / pharmacy refill dates across 4 authenticated portal views:
-   * **Dashboard (`/dashboard`):** Overall adherence metrics, active alerts, and clinical summary.
+   * **Metrik (`/dashboard`):** Overall adherence metrics, active alerts, and clinical summary.
    * **Pesakit (`/patients`):** Read-only patient registry, multi-year clinical transcript, and unique **MRN Telegram QR code** modal.
    * **Pemantauan (`/monitoring`):** Per-patient adherence progress, grouped & filterable Telegram chat/triage logs, and individual **`Hantar Peringatan (Demo)`** triggers.
    * **Temujanji (`/appointments`):** `PHARMACY_REFILL` (MyUBAT) and `DOCTOR_TCA` schedule tracking, fasting alerts, arrival status, and one-click Telegram appointment reminders.
@@ -171,10 +174,11 @@ In accordance with the **ILMUcode: Jom Bina Hackathon Terms and Conditions**:
    * All application code in this repository was engineered during the official Build Week (**1–8 December 2026**) with intact Git commit history.
    * **Development AI Disclosure:** Development was primarily powered by **YTL ILMU (`ILMUcode` / `ilmu-v3.1`)**, with secondary IDE/agentic coding assistance from **Google Antigravity (Gemini)**, **Visual Studio Code**, and the **Continue** extension. All external open-source libraries and public reference conventions are credited below.
 2. **Real User Validation, Clinical Consent & Malaysian PDPA 2010 Compliance (Sections 8.1, 16 & 19):**
-   * **Informed Consent (Hospital Cyberjaya Clinicians):** Explicit prior agreement and informed consent were obtained from the participating **Medical Officer (Doctor)** and **Medical Assistant (MA)** at **Hospital Cyberjaya** prior to conducting system validation and recording proof-of-use video artifacts.
-   * **100% Synthetic Patient Data:** All hospital discharge PDFs, patient names, NRIC numbers, and clinical records displayed in this repository, live demo, and simulator are **100% synthetic and anonymized**—no real personal health information (PHI) or live Hospital Cyberjaya HIS data/credentials are stored or exposed publicly.
+   * **Informed Consent (Hospital Cyberjaya Clinicians):** Explicit prior agreement and informed consent were obtained from the participating **Medical Officer (Doctor)** and **Medical Assistant (MA)** from **Hospital Cyberjaya** before conducting system validation and recording proof-of-use demonstration videos.
+   * **100% Synthetic Patient Data:** All hospital discharge PDFs, patient names, NRIC numbers, and clinical records displayed in this repository, live demo, and simulator are **100% synthetic and anonymized**, no real personal health information (PHI) or live Hospital Cyberjaya HIS credentials/data are stored or exposed.
 3. **Credits & Third-Party Components (Section 9.4):**
    * **AI Platform & Runtime Models:** YTL AI Labs (`ILMUcode`, `ilmu-v3.1`, `ilmu-vision-v1.3`, `ilmu-mini-v3.3`)
+   * **Development Tools (External Assistance):** Google Antigravity (Gemini), Visual Studio Code, Continue extension
    * **Cloud & Hosting:** Amazon Web Services (EC2, RDS PostgreSQL, S3, Cognito) & Vercel
    * **Messaging:** Telegram Bot API (`python-telegram-bot`)
    * **Open-Source Frameworks & Libraries:** React, Vite, Node.js, Express, `pg`, FastAPI, PyMuPDF, APScheduler, `psycopg`, Docker
