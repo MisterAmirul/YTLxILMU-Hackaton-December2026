@@ -54,11 +54,11 @@ Because live Ministry of Health (KKM) Hospital Information Systems (HIS) operate
 
 ## How Data Flows From Simulator to Live System
 
-1. **Simulated Hospital Discharge (`web-his/`):** A clinician or operator uses the Hospital HIS Simulator portal to issue a paperless discharge summary PDF (or structured payload) containing patient name, diagnosis, dosage frequencies (`OD`/`BD`/`TDS`), meal timing (*sebelum/selepas makan*), and follow-up `TCA` clinic dates.
+1. **Simulated Hospital Discharge (https://hospital-simulator-one.vercel.app/):** A clinician or operator uses the Hospital HIS Simulator portal to issue a paperless discharge summary PDF (or structured payload) containing patient name, diagnosis, dosage frequencies (`OD`/`BD`/`TDS`), meal timing (*sebelum/selepas makan*), and follow-up `TCA` clinic dates.
 2. **HTTPS Rewrite Proxy (`Vercel` → `AWS EC2`):** Both Vercel frontends route `/api/*` requests through a server-side Vercel rewrite proxy to our static AWS EC2 Elastic IP in Kuala Lumpur (`ap-southeast-5`), preventing Mixed Content and CORS issues without exposing internal container ports.
 3. **Asynchronous Ingestion (`Container 1: backend`):** The Node.js/Express API verifies authentication (**AWS Cognito JWT** / `HIS_WEBHOOK_API_KEY`), stores the raw PDF securely in a private **Amazon S3** bucket (`x314-eubat-realsystem`), creates a `PENDING` job record in **AWS RDS PostgreSQL** (`medireminder`), and triggers the AI worker asynchronously (`202 Accepted`) to avoid serverless proxy timeouts.
 4. **Sovereign Multimodal Extraction (`Container 2: hermes` + `YTL ILMU Vision`):** Our Python FastAPI service (`hermes`) pulls the PDF and sends it to **`ilmu-vision-v1.3`**, extracting structured JSON for medications, frequencies, and `TCA` appointments into PostgreSQL, then generates a unique Telegram onboarding deep-link / QR code for the patient or caregiver.
-5. **Automated Cron Reminders & Clinical Triage (`APScheduler` + `YTL ILMU Mini`):** `hermes` runs background cron jobs via `APScheduler` to send scheduled Bahasa Melayu reminders with one-tap inline buttons (*Sudah Makan* / *Tangguh*). Any free-text reply or side-effect report from the patient is triaged in real time by **`ilmu-mini-v3.3`** and logged to the Caregiver & Nurse Portal (`frontend/`).
+5. **Automated Cron Reminders & Clinical Triage (`APScheduler` + `YTL ILMU Mini`):** `hermes` runs background cron jobs via `APScheduler` to send scheduled Bahasa Melayu reminders with one-tap inline buttons (*Sudah Makan* / *Tangguh*). Any free-text reply or side-effect report from the patient is triaged in real time by **`ilmu-mini-v3.3`** and logged to the Caregiver & Nurse Portal (https://yt-lx-ilmu-hackaton-december2026.vercel.app/).
 
 ---
 
