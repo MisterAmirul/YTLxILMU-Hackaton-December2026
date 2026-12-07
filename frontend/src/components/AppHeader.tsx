@@ -39,18 +39,18 @@ export const AppHeader: React.FC = () => {
       <div style={styles.inner}>
         {/* Brand Logo */}
         <Link to="/" style={styles.brand}>
-          <div style={styles.logoIcon}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 2L3 7V12C3 17.52 6.84 22.74 12 24C17.16 22.74 21 17.52 21 12V7L12 2Z" fill="url(#brandGrad)" />
-              <path d="M11 11H8V13H11V16H13V13H16V11H13V8H11V11Z" fill="#ffffff" />
-              <defs>
-                <linearGradient id="brandGrad" x1="3" y1="2" x2="21" y2="24" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#0f766e" />
-                  <stop offset="1" stopColor="#0d9488" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
+          <img
+            src="/eubat-logo.jpg"
+            alt="E-Ubat Logo"
+            style={{
+              width: '38px',
+              height: '38px',
+              borderRadius: '10px',
+              objectFit: 'cover',
+              border: '1px solid #e2e8f0',
+              backgroundColor: '#ffffff',
+            }}
+          />
           <div style={styles.brandText}>
             <span style={styles.brandTitle}>E-Ubat</span>
             <span style={styles.brandBadge}>KESIHATAN DIGITAL</span>
