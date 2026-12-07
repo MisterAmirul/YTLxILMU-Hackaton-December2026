@@ -15,12 +15,15 @@ export const MainHome: React.FC = () => {
       <section style={styles.heroSection}>
         <div style={styles.heroFrame}>
           {/* Left Side: Official E-Ubat Thumbnail */}
-          <div style={styles.heroVisualCol}>
+          <div style={{ ...styles.heroVisualCol, flexDirection: 'column', gap: '16px' }}>
             <img
               src="/eubat-logo.jpg"
               alt="E-Ubat Official Logo"
               style={styles.heroLogoImg}
             />
+            <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0f766e', letterSpacing: '0.02em' }}>
+              Dibangunkan oleh Team x314 · UniKL MIIT
+            </span>
           </div>
 
           {/* Right Side: Hero Copy & CTA */}
@@ -173,19 +176,34 @@ export const MainHome: React.FC = () => {
         </div>
       </section>
 
-      {/* ─── 5. PARTNER SPONSOR DISPLAY BANNER ─── */}
+      {/* ─── 5. TEAM X314 BANNER (2-COLUMN) ─── */}
       <section style={styles.sponsorSection}>
         <div style={styles.sponsorCard}>
-          <div style={styles.sponsorContent}>
-            <div style={styles.sponsorBadge}>RANGKAIAN PENJAGAAN KESIHATAN DITAJA</div>
-            <h3 style={styles.sponsorTitle}>ExpressMed Logistik Penjagaan Kesihatan & Pengisi Farmasi</h3>
-            <p style={styles.sponsorText}>
-              Pastikan kepatuhan tanpa gangguan dengan penghantaran ke rumah yang disahkan rantai sejuk untuk pesakit yang telah discaj dari hospital. Dipersetujui oleh lembaga farmaseutikal negara.
-            </p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '20px', flex: 1, flexWrap: 'wrap' }}>
+            <img
+              src="/eubat-logo.jpg"
+              alt="E-Ubat Team x314"
+              style={{
+                width: '76px',
+                height: '76px',
+                borderRadius: '14px',
+                objectFit: 'cover',
+                border: '1px solid #e2e8f0',
+                backgroundColor: '#ffffff',
+                flexShrink: 0,
+              }}
+            />
+            <div style={styles.sponsorContent}>
+              <div style={styles.sponsorBadge}>YTL AI LABS — ILMUCODE: JOM BINA HACKATHON 2026</div>
+              <h3 style={styles.sponsorTitle}>E-Ubat oleh Team x314</h3>
+              <p style={styles.sponsorText}>
+                Dibangunkan oleh Team x314 (Muhamad Amirul Hezzat & Nor Farzana Aqilah · UniKL MIIT) menggunakan YTL ILMU Sovereign AI untuk keselamatan ubat pesakit selepas discaj.
+              </p>
+            </div>
           </div>
           <div style={styles.sponsorAction}>
             <Link to="/auth" style={{ textDecoration: 'none' }}>
-              <Button variant="dark">Terokai Rangkaian</Button>
+              <Button variant="dark">Buka Portal Staf &rarr;</Button>
             </Link>
           </div>
         </div>
@@ -195,14 +213,24 @@ export const MainHome: React.FC = () => {
       <footer style={styles.footer}>
         <div style={styles.footerInner}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <span style={{ fontSize: '1.2rem' }}>🛡️</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+              <img
+                src="/eubat-logo.jpg"
+                alt="E-Ubat"
+                style={{
+                  width: '30px',
+                  height: '30px',
+                  borderRadius: '8px',
+                  objectFit: 'cover',
+                  border: '1px solid #e2e8f0',
+                }}
+              />
               <strong style={{ color: '#0f172a', fontSize: '1rem', fontFamily: '"Plus Jakarta Sans", sans-serif' }}>
-                E-Ubat
+                E-Ubat · Team x314
               </strong>
             </div>
             <p style={styles.footerMuted}>
-              Sistem pemantauan reaksi ubat tahap hospital & rakan pesakit automatik.
+              Dibangunkan oleh Team x314 — Sistem pemantauan kepatuhan ubat & rakan AI pesakit selepas discaj.
             </p>
           </div>
           <div style={styles.footerNav}>
@@ -213,7 +241,7 @@ export const MainHome: React.FC = () => {
           </div>
         </div>
         <div style={styles.footerBottom}>
-          <span>&copy; {new Date().getFullYear()} Sistem Klinikal E-Ubat. Dibina untuk Penjagaan Kesihatan Berimpak Tinggi.</span>
+          <span>&copy; {new Date().getFullYear()} E-Ubat oleh Team x314 (UniKL MIIT). Dibina dengan YTL ILMU Sovereign AI.</span>
         </div>
       </footer>
     </div>
